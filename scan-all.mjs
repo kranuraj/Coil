@@ -17,6 +17,18 @@ const KEEP = ['prob', 'exp20', 'decile', 'raw', 'sector', 'secRS', 'secPass'], O
 try { for (const r of JSON.parse(readFileSync(outFile, 'utf8')).results) OLD.set(r.symbol, r); } catch { }
 const bench = await getBars('^NSEI');
 if (CACHE) writeFileSync(`${CACHE}/^NSEI.json`, JSON.stringify(bench));
+// Fundamentals change quarterly: fetch each stock at most once a week, reuse the stored copy otherwise
+// (also covers days when Yahoo refuses fundamentals requests). P/E and PEG are rescaled to today's price.
+const FPATH = new URL('./data/fund.json', import.meta.url), FWEEK = 7 * 864e5;
+let FUND = {}; try { FUND = JSON.parse(readFileSync(FPATH, 'utf8')); } catch { }
+async function fundOf(sym, price) {
+  const c = FUND[sym], fresh = c && Date.now() - c.t < FWEEK;
+  let fu = fresh ? null : await getFundamentals(sym + '.NS', price);
+  if (fu && fu.pe != null) { FUND[sym] = { t: Date.now(), p: price, fu }; return fu; }
+  if (!c) return fu;
+  const k = price / c.p, o = c.fu;
+  return { ...o, pe: o.pe > 0 ? o.pe * k : o.pe, peg: o.peg > 0 ? o.peg * k : o.peg };
+}
 const results = []; let i = 0, done = 0, failed = 0;
 async function worker() {
   while (i < list.length) {
@@ -26,7 +38,7 @@ async function worker() {
         const bars = await getBars(s.symbol + '.NS');
         if (bars.length < 60) throw new Error('short history');
         if (CACHE) writeFileSync(`${CACHE}/${s.symbol}.json`, JSON.stringify(bars.map(b => [b.t, +b.o.toFixed(2), +b.h.toFixed(2), +b.l.toFixed(2), +b.c.toFixed(2), b.v])));
-        const fu = await getFundamentals(s.symbol + '.NS', bars[bars.length - 1].c);
+        const fu = await fundOf(s.symbol, bars[bars.length - 1].c);
         const r = runRPCI(bars, bench, fu);
         const lastBar = bars[bars.length - 1], prev = bars[bars.length - 2];
         // breakout trigger: close above the prior 20-session high on >= 1.5x the 50-session average volume
@@ -46,6 +58,7 @@ async function worker() {
 }
 await Promise.all(Array.from({ length: +conc }, worker));
 for (const r of results) { const o = OLD.get(r.symbol); if (o) for (const k of KEEP) if (r[k] == null && o[k] != null) r[k] = o[k]; }
+mkdirSync(new URL('./data/', import.meta.url), { recursive: true }); writeFileSync(FPATH, JSON.stringify(FUND));
 results.sort((a, b) => b.score / (b.total || 1) - a.score / (a.total || 1) || b.value - a.value);
 writeFileSync(outFile, JSON.stringify({ asOf: new Date().toISOString(), benchmark: '^NSEI', scanned: list.length, failed,
   checks: ['Valuation', 'Earnings Power', 'Momentum', 'Price Contraction', 'Timeframe Alignment', 'Outperformance', 'Institutional Candles', 'Short-term Extension', 'Long-term Extension', 'Stage Analysis', 'Dow Theory (W)'], results }));
