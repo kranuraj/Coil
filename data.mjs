@@ -9,13 +9,18 @@ export async function getBars(symbol, base = 'https://query1.finance.yahoo.com')
 }
 // Fundamentals from Yahoo's public fundamentals-timeseries endpoint (no login needed).
 // Returns {pe, peg, epsGrowth, revGrowth, roe} (growth/ROE as fractions), or null.
-const FT = 'trailingDilutedEPS,annualDilutedEPS,annualTotalRevenue,annualNetIncome,annualStockholdersEquity';
+const FT = 'trailingDilutedEPS,annualDilutedEPS,annualTotalRevenue,annualNetIncome,annualStockholdersEquity,trailingNetIncome,annualOrdinarySharesNumber,quarterlyOrdinarySharesNumber';
 export async function getFundamentals(symbol, price, base = 'https://query1.finance.yahoo.com') {
   try {
     const now = Math.floor(Date.now() / 1000);
     const r = await fetch(`${base}/ws/fundamentals-timeseries/v1/finance/timeseries/${encodeURIComponent(symbol)}?type=${FT}&period1=${now - 4 * 365 * 86400}&period2=${now}`);
     const res = (await r.json()).timeseries?.result || [], S = {};
     for (const x of res) { const t = x.meta?.type?.[0]; S[t] = (x[t] || []).filter(Boolean).map(v => ({ d: v.asOfDate, v: v.reportedValue?.raw })).filter(v => v.v != null).sort((a, b) => a.d < b.d ? -1 : 1); }
+    // Yahoo stopped sending EPS for NSE stocks (Nov 2026): derive it as net income / shares outstanding
+    const sh = d => { const q = [...(S.quarterlyOrdinarySharesNumber || []), ...(S.annualOrdinarySharesNumber || [])].sort((a, b) => a.d < b.d ? -1 : 1);
+      const x = [...q].reverse().find(v => v.d <= d) || q[0]; return x?.v > 0 ? x.v : null; };
+    if (!S.trailingDilutedEPS?.length && S.trailingNetIncome?.length) S.trailingDilutedEPS = S.trailingNetIncome.map(v => ({ d: v.d, v: sh(v.d) ? v.v / sh(v.d) : null })).filter(v => v.v != null);
+    if (!S.annualDilutedEPS?.length && S.annualNetIncome?.length) S.annualDilutedEPS = S.annualNetIncome.map(v => ({ d: v.d, v: sh(v.d) ? v.v / sh(v.d) : null })).filter(v => v.v != null);
     const L = (k, back = 0) => S[k]?.[S[k].length - 1 - back]?.v ?? null;
     // TTM EPS now vs ~1 year earlier (closest date ≥ 300 days before the latest)
     const tt = S.trailingDilutedEPS || [], eps = tt.length ? tt[tt.length - 1] : null;

@@ -21,7 +21,7 @@ const days = existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json'))
 function fwd(sym, d, h) { const b = barsOf(sym); if (!b) return null; const i = b.findIndex(x => dkey(x.t) === d), bi = bIdx.get(d);
   if (i < 0 || bi == null || i + h >= b.length || bi + h >= bench.length) return null; return b[i + h].c / b[i].c - bench[bi + h].c / bench[bi].c; }
 const live = {};
-const VS = ['v1', 'v2', 'v3', 'v4', 'v5'];
+const VS = ['v1', 'v2', 'v3', 'v4'];
 for (const key of [...VS, 'v2bases']) for (const h of [5, 20]) {
   const ex = []; let lists = 0;
   for (const d of days) { const p = key === 'v2bases' ? d.profiles.v2?.bases : d.profiles[key]?.top; if (!p?.length) continue;
