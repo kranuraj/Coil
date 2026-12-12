@@ -70,3 +70,5 @@ Three profiles are tracked side by side (`PROFILES` in `rpci.mjs`): **v1** origi
 and v2's base breakouts to `history/strategies/`. Each week `RPCI_PROFILE=v1|v2|v3 node evaluate.mjs <bars>` backtests each profile
 (`analytics-<p>.json`, `portfolio-<p>.json`) and `node weekly.mjs <bars>` writes `reports/weekly-<date>.md` comparing backtest and live results.
 Profiles are never switched automatically.
+
+Deploys: every push to main goes live on getcoil.vercel.app (Vercel Git integration); daily scans run in GitHub Actions.
