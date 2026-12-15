@@ -42,7 +42,7 @@ jobs:
       - name: Commit (Vercel deploys on push)
         run: |
           git config user.name "kranuraj"; git config user.email "kranuraj@users.noreply.github.com"
-          git add results.json daily.json analytics*.json portfolio*.json history data
+          git add results.json daily.json analytics*.json portfolio*.json entry*.json history data
           if git diff --cached --quiet; then echo "no changes (holiday?)"; exit 0; fi
           git commit -m "Auto scan $(TZ=Asia/Kolkata date '+%Y-%m-%d %H:%M') IST"
           git pull --rebase -q && git push

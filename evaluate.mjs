@@ -286,6 +286,48 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
   curves: { model: curve('model'), modelRegime: curve('modelRegime'), rpci: curve('rpci'), nifty: curve('nifty') },
   trades: { model: tradesStat(strategies.model), modelRegime: tradesStat(strategies.modelRegime), rpci: tradesStat(strategies.rpci) },
   periods: [...periods].reverse(), picks: held.picks };
+// ---------- 6b. Entry study: buy on pick day vs wait for a pullback to the 10/20 EMA (all 4 start offsets) ----------
+{
+  const emaC = new Map(), emaOf = (sym, n) => { const key = sym + n; if (!emaC.has(key)) { const b = symBars.get(sym), k = 2 / (n + 1), e = []; b.forEach((x, j) => e.push(j ? x.c * k + e[j - 1] * (1 - k) : x.c)); emaC.set(key, e); } return emaC.get(key); };
+  const WAIT = 10;
+  const MODES = { day: 'Buy on pick day', e10: 'Buy at 10 EMA touch', mid: 'Buy between 10 and 20 EMA', e20: 'Buy at 20 EMA touch' };
+  const entry = (r, mode) => {
+    const b = symBars.get(r.sym), i = r.i;
+    if (mode === 'day') return { j: i, px: r.c };
+    const e10 = emaOf(r.sym, 10), e20 = emaOf(r.sym, 20);
+    for (let k = i + 1; k <= Math.min(i + WAIT, b.length - 1); k++) {
+      const lv = mode === 'e10' ? e10[k - 1] : mode === 'e20' ? e20[k - 1] : (e10[k - 1] + e20[k - 1]) / 2;
+      if (b[k].l <= lv) return { j: k, px: Math.min(b[k].o, lv) };
+    }
+    return null;
+  };
+  const res = {}, offs = [];
+  for (let o = 0; o < STEPS; o++) {
+    const ds = pfDates.filter((_, k) => k >= p0 + o && (k - p0 - o) % STEPS === 0), acc = Object.fromEntries(Object.keys(MODES).map(m => [m, { eq: 1, peak: 1, dd: 0, tr: [], miss: 0, slots: 0 }]));
+    let nEq = 1, used = 0;
+    for (const d of ds) {
+      const bi = bIdx.get(d); if (bi + HOLD + WAIT >= nB) break;
+      const cand = samples.filter(x => x.d === d && x.val >= LIQ); if (!cand.length) continue;
+      const top = [...cand].sort((a, b) => rpciScore(b) - rpciScore(a)).slice(0, N); used++;
+      nEq *= bench[bi + HOLD].c / bench[bi].c;
+      for (const m in MODES) {
+        const A = acc[m]; let sum = 0;
+        for (const r of top) {
+          const b = symBars.get(r.sym), e = entry(r, m); A.slots++;
+          if (!e || e.j + HOLD >= b.length) { A.miss++; continue; }
+          const ret = b[e.j + HOLD].c / e.px - 1 - COST; A.tr.push(ret); sum += ret;
+        }
+        A.eq *= 1 + sum / top.length; A.peak = Math.max(A.peak, A.eq); A.dd = Math.min(A.dd, A.eq / A.peak - 1);
+      }
+    }
+    offs.push({ start: ds[0], periods: used, nifty: +((nEq - 1) * 100).toFixed(1), modes: Object.fromEntries(Object.entries(acc).map(([m, A]) => [m, { total: +((A.eq - 1) * 100).toFixed(1), maxDD: +(A.dd * 100).toFixed(1), trades: A.tr.length, win: A.tr.length ? +(A.tr.filter(x => x > 0).length / A.tr.length * 100).toFixed(1) : 0, avg: A.tr.length ? +(A.tr.reduce((a, x) => a + x, 0) / A.tr.length * 100).toFixed(2) : 0, missed: +(A.miss / Math.max(1, A.slots) * 100).toFixed(1) }])) });
+  }
+  const sm = (arr) => ({ avg: +(arr.reduce((a, x) => a + x, 0) / arr.length).toFixed(1), best: Math.max(...arr), worst: Math.min(...arr) });
+  for (const m in MODES) res[m] = { name: MODES[m], total: sm(offs.map(x => x.modes[m].total)), maxDD: sm(offs.map(x => x.modes[m].maxDD)), win: sm(offs.map(x => x.modes[m].win)), avgTrade: sm(offs.map(x => x.modes[m].avg)), missed: sm(offs.map(x => x.modes[m].missed)) };
+  const entryStudy = { asOf: dkey(bench[nB - 1].t), rules: { top: N, hold: HOLD, waitDays: WAIT, cost: COST, stop: 'none', ranking: 'RPCI score', from: PF_START }, nifty: sm(offs.map(x => x.nifty)), modes: res, offsets: offs };
+  writeFileSync(new URL(`./entry${SUF}.json`, HERE), JSON.stringify(entryStudy, null, 1));
+  log(`entry study: ${Object.entries(res).map(([m, v]) => `${m} avg ${v.total.avg}% [${v.total.worst}..${v.total.best}] missed ${v.missed.avg}%`).join(' · ')} · Nifty avg ${entryStudy.nifty.avg}%`);
+}
 log(`portfolio: ${periods.length} periods · model ${portfolio.curves.model.total}% · +regime ${portfolio.curves.modelRegime.total}% · RPCI ${portfolio.curves.rpci.total}% · Nifty ${portfolio.curves.nifty.total}%`);
 
 // ---------- 7. Live log ----------
