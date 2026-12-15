@@ -291,7 +291,8 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
   const emaC = new Map(), emaOf = (sym, n, f = 'c') => { const key = sym + n + f; if (!emaC.has(key)) { const b = symBars.get(sym), k = 2 / (n + 1), e = []; b.forEach((x, j) => e.push(j ? x[f] * k + e[j - 1] * (1 - k) : x[f])); emaC.set(key, e); } return emaC.get(key); };
   const WAIT = 10;
   const MODES = { day: 'Buy on pick day', e10: 'Buy at 10 EMA touch', mid: 'Buy between 10 and 20 EMA', e20: 'Buy at 20 EMA touch',
-    b10: '47 band breakout → 10 EMA retest', bmid: '47 band breakout → 10–20 EMA retest', b20: '47 band breakout → 20 EMA retest', bhi: '47 band breakout → retest band top' };
+    b10: '47 band breakout → 10 EMA retest', bmid: '47 band breakout → 10–20 EMA retest', b20: '47 band breakout → 20 EMA retest', bhi: '47 band breakout → retest band top', e47: 'Buy at 47 EMA touch',
+    u10: 'All-stock band scan → 10 EMA retest', umid: 'All-stock band scan → 10–20 EMA retest', u20: 'All-stock band scan → 20 EMA retest', uhi: 'All-stock band scan → band top retest', u47: 'All-stock band scan → 47 EMA retest' };
   // 47 EMA band = EMA47 of highs (top) and EMA47 of lows (bottom). "Breakout" = close above the band top on the pick day,
   // after being inside/below it at some point in the prior 20 sessions (a fresh move, not an old trend).
   const bandOK = r => { const b = symBars.get(r.sym), hi = emaOf(r.sym, 47, 'h'), i = r.i; if (!(b[i].c > hi[i])) return false; for (let k = Math.max(1, i - 20); k < i; k++) if (b[k].c <= hi[k]) return true; return false; };
@@ -299,9 +300,10 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
     const b = symBars.get(r.sym), i = r.i;
     if (mode === 'day') return { j: i, px: r.c };
     if (mode[0] === 'b' && !bandOK(r)) return null;
+    const e47 = emaOf(r.sym, 47);
     const bh = emaOf(r.sym, 47, 'h'), e10 = emaOf(r.sym, 10), e20 = emaOf(r.sym, 20);
     for (let k = i + 1; k <= Math.min(i + WAIT, b.length - 1); k++) {
-      const mm = mode[0] === 'b' ? mode.slice(1) : mode, lv = mm === 'hi' ? bh[k - 1] : mm === '10' || mm === 'e10' ? e10[k - 1] : mm === '20' || mm === 'e20' ? e20[k - 1] : (e10[k - 1] + e20[k - 1]) / 2;
+      const mm = mode[0] === 'b' || mode[0] === 'u' ? mode.slice(1) : mode, lv = mm === '47' || mm === 'e47' ? e47[k - 1] : mm === 'hi' ? bh[k - 1] : mm === '10' || mm === 'e10' ? e10[k - 1] : mm === '20' || mm === 'e20' ? e20[k - 1] : (e10[k - 1] + e20[k - 1]) / 2;
       if (b[k].l <= lv) return { j: k, px: Math.min(b[k].o, lv) };
     }
     return null;
@@ -317,12 +319,15 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
       nEq *= bench[bi + HOLD].c / bench[bi].c;
       for (const m in MODES) {
         const A = acc[m]; let sum = 0;
-        for (const r of top) {
+        const list = m[0] === 'u' ? [...cand].filter(bandOK).sort((a, b) => rpciScore(b) - rpciScore(a)).slice(0, N) : top;
+        if (m[0] === 'u') (A.picked = A.picked || []).push(list.length);
+        A.slots += N - list.length; A.miss += N - list.length;
+        for (const r of list) {
           const b = symBars.get(r.sym), e = entry(r, m); A.slots++;
           if (!e || e.j + HOLD >= b.length) { A.miss++; continue; }
           const ret = b[e.j + HOLD].c / e.px - 1 - COST; A.tr.push(ret); sum += ret;
         }
-        A.eq *= 1 + sum / top.length; A.peak = Math.max(A.peak, A.eq); A.dd = Math.min(A.dd, A.eq / A.peak - 1);
+        A.eq *= 1 + sum / N; A.peak = Math.max(A.peak, A.eq); A.dd = Math.min(A.dd, A.eq / A.peak - 1);
       }
     }
     offs.push({ start: ds[0], periods: used, nifty: +((nEq - 1) * 100).toFixed(1), modes: Object.fromEntries(Object.entries(acc).map(([m, A]) => [m, { total: +((A.eq - 1) * 100).toFixed(1), maxDD: +(A.dd * 100).toFixed(1), trades: A.tr.length, win: A.tr.length ? +(A.tr.filter(x => x > 0).length / A.tr.length * 100).toFixed(1) : 0, avg: A.tr.length ? +(A.tr.reduce((a, x) => a + x, 0) / A.tr.length * 100).toFixed(2) : 0, missed: +(A.miss / Math.max(1, A.slots) * 100).toFixed(1) }])) });
