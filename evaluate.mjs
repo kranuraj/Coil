@@ -276,11 +276,16 @@ const picksToday = today.filter(r => r.val >= LIQ).map(r => ({ r, z: finalScore(
   const stop = r.c - STOP * r.atr, qty = Math.max(0, Math.min(Math.floor(capital * riskPct / (r.c - stop)), Math.floor(capital * maxPos / r.c)));
   return { sym: r.sym, sector: r.sec, price: +r.c.toFixed(2), stop: +stop.toFixed(2), stopPct: +((stop / r.c - 1) * 100).toFixed(1), qty, amount: Math.round(qty * r.c), risk: Math.round(qty * (r.c - stop)), ...probOf(z, finalCal) };
 });
-const portfolio = { asOf: dkey(bench[nB - 1].t), rules: { n: N, hold: HOLD, stopATR: STOP, cost: COST, minValueCr: LIQ / 1e7, capital, riskPct, maxPos },
+// Hold the basket fixed for HOLD sessions; only re-pick when the holding period is over.
+const HOLDF = new URL('./data/pf-hold.json', HERE), todayKey = dkey(bench[nB - 1].t);
+let held = existsSync(HOLDF) ? JSON.parse(readFileSync(HOLDF, 'utf8')) : null;
+const heldAge = held ? bench.filter(b => dkey(b.t) > held.d).length : Infinity;
+if (!held || heldAge >= HOLD || !held.picks?.length) { held = { d: todayKey, picks: picksToday }; writeFileSync(HOLDF, JSON.stringify(held)); }
+const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === todayKey ? 0 : heldAge)), rules: { n: N, hold: HOLD, stopATR: STOP, cost: COST, minValueCr: LIQ / 1e7, capital, riskPct, maxPos },
   regime: curReg, action: curReg === 'bear' ? 'Stay in cash: Nifty is in a downtrend (regime filter).' : 'Buy the list below, equal risk per position.',
   curves: { model: curve('model'), modelRegime: curve('modelRegime'), rpci: curve('rpci'), nifty: curve('nifty') },
   trades: { model: tradesStat(strategies.model), modelRegime: tradesStat(strategies.modelRegime), rpci: tradesStat(strategies.rpci) },
-  periods: [...periods].reverse(), picks: picksToday };
+  periods: [...periods].reverse(), picks: held.picks };
 log(`portfolio: ${periods.length} periods · model ${portfolio.curves.model.total}% · +regime ${portfolio.curves.modelRegime.total}% · RPCI ${portfolio.curves.rpci.total}% · Nifty ${portfolio.curves.nifty.total}%`);
 
 // ---------- 7. Live log ----------
@@ -308,7 +313,7 @@ for (const r of res.results) {
 }
 res.regime = curReg;
 if (!PROFILE) writeFileSync(RES, JSON.stringify(res));
-const snapF = new URL(`${portfolio.asOf}.json`, HIST);
+const snapF = new URL(`${todayKey}.json`, HIST);
 if (!PROFILE && existsSync(snapF)) { const s = load(snapF); s.top = res.results.filter(r => r.decile >= 10 && r.value >= 10).map(r => r.symbol); s.regime = curReg; writeFileSync(snapF, JSON.stringify(s)); }
 
 writeFileSync(new URL(`./portfolio${SUF}.json`, HERE), JSON.stringify(portfolio));
