@@ -277,7 +277,7 @@ const picksToday = today.filter(r => r.val >= LIQ).map(r => ({ r, z: finalScore(
   return { sym: r.sym, sector: r.sec, price: +r.c.toFixed(2), stop: +stop.toFixed(2), stopPct: +((stop / r.c - 1) * 100).toFixed(1), qty, amount: Math.round(qty * r.c), risk: Math.round(qty * (r.c - stop)), ...probOf(z, finalCal) };
 });
 // Hold the basket fixed for HOLD sessions; only re-pick when the holding period is over.
-const HOLDF = new URL('./data/pf-hold.json', HERE), todayKey = dkey(bench[nB - 1].t);
+const HOLDF = new URL(`./data/pf-hold${SUF}.json`, HERE), todayKey = dkey(bench[nB - 1].t);
 let held = existsSync(HOLDF) ? JSON.parse(readFileSync(HOLDF, 'utf8')) : null;
 const heldAge = held ? bench.filter(b => dkey(b.t) > held.d).length : Infinity;
 if (!held || heldAge >= HOLD || !held.picks?.length) { held = { d: todayKey, picks: picksToday }; writeFileSync(HOLDF, JSON.stringify(held)); }
