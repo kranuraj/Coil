@@ -55,7 +55,12 @@ function regimeAt(bi) {
 
 // ---------- 1. Backtest on a common date grid ----------
 const nB = bench.length, gridIdx = [];
-for (let bi = nB - 1; bi >= Math.max(260, nB - LOOKBACK); bi -= STEP) gridIdx.unshift(bi);   // always includes the latest date
+// Grid is anchored to a fixed calendar date so past sample/rebalance dates never move as new days arrive.
+const ANCHOR = '2024-01-01', PF_START = '2025-09-01';
+const aIdx = Math.max(0, bench.findIndex(b => dkey(b.t) >= ANCHOR)), lo = Math.max(260, nB - LOOKBACK);
+for (let bi = aIdx + Math.ceil(Math.max(0, lo - aIdx) / STEP) * STEP; bi < nB; bi += STEP) gridIdx.push(bi);
+if (last(gridIdx) !== nB - 1) gridIdx.push(nB - 1);   // always includes the latest date (used for today's probabilities)
+const onGrid = new Set(gridIdx.filter(bi => (bi - aIdx) % STEP === 0).map(bi => dkey(bench[bi].t)));
 const samples = [], today = [];
 for (const [g, bi] of gridIdx.entries()) {
   const d = dkey(bench[bi].t), isToday = bi === nB - 1, reg = regimeAt(bi), bwin = bench.slice(Math.max(0, bi - WINDOW), bi + 1), bc = bwin.map(b => b.c);
@@ -241,7 +246,8 @@ function trade(r) {
   for (let k = i + 1; k <= i + HOLD; k++) if (bars[k].l <= stop) return { r: Math.min(stop, bars[k].o) / r.c - 1 - COST, stopped: true, exit: dkey(bars[k].t) };
   return { r: bars[i + HOLD].c / r.c - 1 - COST, stopped: false, exit: dkey(bars[i + HOLD].t) };
 }
-const rebal = dates.filter((_, k) => k >= Math.floor(dates.length * 0.35) && (k - Math.floor(dates.length * 0.35)) % STEPS === 0);
+const pfDates = dates.filter(d => onGrid.has(d)), p0 = pfDates.findIndex(d => d >= PF_START);
+const rebal = pfDates.filter((_, k) => k >= p0 && (k - p0) % STEPS === 0);
 const strategies = { model: [], modelRegime: [], rpci: [] }, periods = [];
 for (const d of rebal) {
   const k = dates.indexOf(d), known = m20(samples.filter(x => dates.indexOf(x.d) <= k - STEPS));
