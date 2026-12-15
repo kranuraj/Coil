@@ -288,15 +288,20 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
   periods: [...periods].reverse(), picks: held.picks };
 // ---------- 6b. Entry study: buy on pick day vs wait for a pullback to the 10/20 EMA (all 4 start offsets) ----------
 {
-  const emaC = new Map(), emaOf = (sym, n) => { const key = sym + n; if (!emaC.has(key)) { const b = symBars.get(sym), k = 2 / (n + 1), e = []; b.forEach((x, j) => e.push(j ? x.c * k + e[j - 1] * (1 - k) : x.c)); emaC.set(key, e); } return emaC.get(key); };
+  const emaC = new Map(), emaOf = (sym, n, f = 'c') => { const key = sym + n + f; if (!emaC.has(key)) { const b = symBars.get(sym), k = 2 / (n + 1), e = []; b.forEach((x, j) => e.push(j ? x[f] * k + e[j - 1] * (1 - k) : x[f])); emaC.set(key, e); } return emaC.get(key); };
   const WAIT = 10;
-  const MODES = { day: 'Buy on pick day', e10: 'Buy at 10 EMA touch', mid: 'Buy between 10 and 20 EMA', e20: 'Buy at 20 EMA touch' };
+  const MODES = { day: 'Buy on pick day', e10: 'Buy at 10 EMA touch', mid: 'Buy between 10 and 20 EMA', e20: 'Buy at 20 EMA touch',
+    b10: '47 band breakout → 10 EMA retest', bmid: '47 band breakout → 10–20 EMA retest', b20: '47 band breakout → 20 EMA retest', bhi: '47 band breakout → retest band top' };
+  // 47 EMA band = EMA47 of highs (top) and EMA47 of lows (bottom). "Breakout" = close above the band top on the pick day,
+  // after being inside/below it at some point in the prior 20 sessions (a fresh move, not an old trend).
+  const bandOK = r => { const b = symBars.get(r.sym), hi = emaOf(r.sym, 47, 'h'), i = r.i; if (!(b[i].c > hi[i])) return false; for (let k = Math.max(1, i - 20); k < i; k++) if (b[k].c <= hi[k]) return true; return false; };
   const entry = (r, mode) => {
     const b = symBars.get(r.sym), i = r.i;
     if (mode === 'day') return { j: i, px: r.c };
-    const e10 = emaOf(r.sym, 10), e20 = emaOf(r.sym, 20);
+    if (mode[0] === 'b' && !bandOK(r)) return null;
+    const bh = emaOf(r.sym, 47, 'h'), e10 = emaOf(r.sym, 10), e20 = emaOf(r.sym, 20);
     for (let k = i + 1; k <= Math.min(i + WAIT, b.length - 1); k++) {
-      const lv = mode === 'e10' ? e10[k - 1] : mode === 'e20' ? e20[k - 1] : (e10[k - 1] + e20[k - 1]) / 2;
+      const mm = mode[0] === 'b' ? mode.slice(1) : mode, lv = mm === 'hi' ? bh[k - 1] : mm === '10' || mm === 'e10' ? e10[k - 1] : mm === '20' || mm === 'e20' ? e20[k - 1] : (e10[k - 1] + e20[k - 1]) / 2;
       if (b[k].l <= lv) return { j: k, px: Math.min(b[k].o, lv) };
     }
     return null;
