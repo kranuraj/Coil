@@ -1,0 +1,289 @@
+{
+ "asOf": "2026-12-15",
+ "rules": {
+  "top": 10,
+  "hold": 20,
+  "waitDays": 10,
+  "cost": 0.002,
+  "stop": "none",
+  "ranking": "RPCI score",
+  "from": "2025-09-01"
+ },
+ "nifty": {
+  "avg": 0.3,
+  "best": 4.6,
+  "worst": -5.2
+ },
+ "modes": {
+  "day": {
+   "name": "Buy on pick day",
+   "total": {
+    "avg": 9.7,
+    "best": 27.8,
+    "worst": 0.2
+   },
+   "maxDD": {
+    "avg": -11.4,
+    "best": -5.5,
+    "worst": -17.3
+   },
+   "win": {
+    "avg": 49.2,
+    "best": 52.9,
+    "worst": 46
+   },
+   "avgTrade": {
+    "avg": 0.8,
+    "best": 1.85,
+    "worst": 0.23
+   },
+   "missed": {
+    "avg": 0,
+    "best": 0,
+    "worst": 0
+   }
+  },
+  "e10": {
+   "name": "Buy at 10 EMA touch",
+   "total": {
+    "avg": 16,
+    "best": 30,
+    "worst": -3.3
+   },
+   "maxDD": {
+    "avg": -12.6,
+    "best": -8.1,
+    "worst": -17
+   },
+   "win": {
+    "avg": 50.5,
+    "best": 55.6,
+    "worst": 43.4
+   },
+   "avgTrade": {
+    "avg": 1.3,
+    "best": 2.31,
+    "worst": -0.04
+   },
+   "missed": {
+    "avg": 9.9,
+    "best": 14,
+    "worst": 7.9
+   }
+  },
+  "mid": {
+   "name": "Buy between 10 and 20 EMA",
+   "total": {
+    "avg": 20.7,
+    "best": 34.6,
+    "worst": 3.5
+   },
+   "maxDD": {
+    "avg": -11,
+    "best": -5.8,
+    "worst": -17.3
+   },
+   "win": {
+    "avg": 50.7,
+    "best": 54.1,
+    "worst": 45
+   },
+   "avgTrade": {
+    "avg": 1.8,
+    "best": 2.92,
+    "worst": 0.52
+   },
+   "missed": {
+    "avg": 20.9,
+    "best": 26,
+    "worst": 14.3
+   }
+  },
+  "e20": {
+   "name": "Buy at 20 EMA touch",
+   "total": {
+    "avg": 19.2,
+    "best": 41.8,
+    "worst": 3.8
+   },
+   "maxDD": {
+    "avg": -10.5,
+    "best": -6.3,
+    "worst": -16.3
+   },
+   "win": {
+    "avg": 54.5,
+    "best": 59.4,
+    "worst": 50
+   },
+   "avgTrade": {
+    "avg": 1.9,
+    "best": 3.89,
+    "worst": 0.57
+   },
+   "missed": {
+    "avg": 31.4,
+    "best": 34.7,
+    "worst": 26.4
+   }
+  }
+ },
+ "offsets": [
+  {
+   "start": "2025-09-05",
+   "periods": 15,
+   "nifty": 4.6,
+   "modes": {
+    "day": {
+     "total": 1.9,
+     "maxDD": -17.1,
+     "trades": 150,
+     "win": 46,
+     "avg": 0.33,
+     "missed": 0
+    },
+    "e10": {
+     "total": -3.3,
+     "maxDD": -17,
+     "trades": 129,
+     "win": 43.4,
+     "avg": -0.04,
+     "missed": 14
+    },
+    "mid": {
+     "total": 3.5,
+     "maxDD": -17.3,
+     "trades": 111,
+     "win": 45,
+     "avg": 0.52,
+     "missed": 26
+    },
+    "e20": {
+     "total": 3.8,
+     "maxDD": -16.3,
+     "trades": 98,
+     "win": 50,
+     "avg": 0.57,
+     "missed": 34.7
+    }
+   }
+  },
+  {
+   "start": "2025-09-12",
+   "periods": 14,
+   "nifty": -5.2,
+   "modes": {
+    "day": {
+     "total": 8.9,
+     "maxDD": -5.5,
+     "trades": 140,
+     "win": 50,
+     "avg": 0.68,
+     "missed": 0
+    },
+    "e10": {
+     "total": 7.7,
+     "maxDD": -8.1,
+     "trades": 129,
+     "win": 51.2,
+     "avg": 0.64,
+     "missed": 7.9
+    },
+    "mid": {
+     "total": 10.3,
+     "maxDD": -5.8,
+     "trades": 110,
+     "win": 51.8,
+     "avg": 0.96,
+     "missed": 21.4
+    },
+    "e20": {
+     "total": 16.2,
+     "maxDD": -6.3,
+     "trades": 94,
+     "win": 55.3,
+     "avg": 1.69,
+     "missed": 32.9
+    }
+   }
+  },
+  {
+   "start": "2025-09-19",
+   "periods": 14,
+   "nifty": -0.3,
+   "modes": {
+    "day": {
+     "total": 27.8,
+     "maxDD": -5.8,
+     "trades": 140,
+     "win": 52.9,
+     "avg": 1.85,
+     "missed": 0
+    },
+    "e10": {
+     "total": 30,
+     "maxDD": -11.9,
+     "trades": 126,
+     "win": 55.6,
+     "avg": 2.31,
+     "missed": 10
+    },
+    "mid": {
+     "total": 34.3,
+     "maxDD": -8.8,
+     "trades": 109,
+     "win": 54.1,
+     "avg": 2.92,
+     "missed": 22.1
+    },
+    "e20": {
+     "total": 41.8,
+     "maxDD": -6.5,
+     "trades": 96,
+     "win": 59.4,
+     "avg": 3.89,
+     "missed": 31.4
+    }
+   }
+  },
+  {
+   "start": "2025-09-26",
+   "periods": 14,
+   "nifty": 2.3,
+   "modes": {
+    "day": {
+     "total": 0.2,
+     "maxDD": -17.3,
+     "trades": 140,
+     "win": 47.9,
+     "avg": 0.23,
+     "missed": 0
+    },
+    "e10": {
+     "total": 29.5,
+     "maxDD": -13.3,
+     "trades": 129,
+     "win": 51.9,
+     "avg": 2.28,
+     "missed": 7.9
+    },
+    "mid": {
+     "total": 34.6,
+     "maxDD": -12.1,
+     "trades": 120,
+     "win": 51.7,
+     "avg": 2.76,
+     "missed": 14.3
+    },
+    "e20": {
+     "total": 15,
+     "maxDD": -12.9,
+     "trades": 103,
+     "win": 53.4,
+     "avg": 1.59,
+     "missed": 26.4
+    }
+   }
+  }
+ ]
+}
