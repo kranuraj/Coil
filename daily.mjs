@@ -32,10 +32,17 @@ function baseBreakout(b, i) {   // base = longest run ending at i-1 inside a BAS
   return b[i].c > H && b[i - 1].c <= H ? { len: L, hi: +H.toFixed(2), pct: +((b[i].c / H - 1) * 100).toFixed(1) } : null;
 }
 
+function nearBase(b, i) {   // still inside a base (run ending today in the BASE.band band) and within 5% below its high: a breakout setup
+  let hi = -1, lo = Infinity, L = 0;
+  for (let k = i; k >= 0; k--) { hi = Math.max(hi, b[k].h); lo = Math.min(lo, b[k].l); if ((hi - lo) / hi > BASE.band) break; L++; }
+  if (L < BASE.minLen) return null;
+  const H = Math.max(...b.slice(i - L + 1, i).map(x => x.h)), d = (H - b[i].c) / H;
+  return d >= 0 && d <= 0.05 ? { len: L, hi: +H.toFixed(2), below: +(d * 100).toFixed(2) } : null;
+}
 const series = dates.map(() => ({ n9: 0, sum: 0, cnt: 0 })), bySec = {}, t0 = Date.now();
 let done = 0;
 for (const r of res.results) {
-  delete r.prev; delete r.base;
+  delete r.prev; delete r.base; delete r.near;
   if (r.stale || !existsSync(`${CACHE}/${r.symbol}.json`)) continue;
   const bars = toBars(load(`${CACHE}/${r.symbol}.json`)), at = new Map(bars.map((b, i) => [dkey(b.t), i]));
   const fund = r.rows.slice(0, 2).filter(x => x[1] === 1).length, fundN = r.rows.slice(0, 2).filter(x => x[1] !== null).length;
@@ -56,6 +63,7 @@ for (const r of res.results) {
     (bySec[sec] ??= { n: 0, now: 0, then: 0 }); bySec[sec].n++; if (r.rows[9][1] === 1) bySec[sec].now++; if (old) bySec[sec].then++;
   }
   if (r.rows[9][1] === 1 && n > BASE.minLen + 2) { const bb = baseBreakout(bars, n - 1); if (bb) r.base = bb; }
+  if (n > BASE.minLen + 2) { const nb = nearBase(bars, n - 1); if (nb) r.near = nb; }
   if (++done % 500 === 0) console.error(`${done} stocks · ${((Date.now() - t0) / 1000).toFixed(0)}s`);
 }
 
@@ -76,7 +84,7 @@ const daily = { date: last(dates), time: new Date().toISOString(), regime: { lab
   new9: full.filter(r => cur9(r) && r.prev < 9).length, lost9: full.filter(r => !cur9(r) && r.prev >= 9).length,
   history: dates.map((d, k) => ({ d, n9: series[k].n9, mean: series[k].cnt ? +(series[k].sum / series[k].cnt).toFixed(2) : null })),
   sectors: { rising: rot.filter(x => x.chg > 0), falling: rot.filter(x => x.chg < 0).reverse() },
-  bases: res.results.filter(r => r.base).length };
+  bases: res.results.filter(r => r.base).length, near: res.results.filter(r => r.near).length };
 res.regime2 = regime;
 writeFileSync(RES, JSON.stringify(res));
 writeFileSync(new URL('./daily.json', HERE), JSON.stringify(daily));

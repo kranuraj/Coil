@@ -16,4 +16,4 @@ for (const p of Object.keys(R.PROFILES)) { R.useProfile(p); let ok = 0, n = 0, g
   for (const [s, sc] of Object.entries(T.scores)) { const b = bars(s), r = m.get(s); if (!b || !r) continue; const v = R.runRPCI(b, bench, r.fu || null).score; gap += Math.abs(v - sc); gn++; }
   out[p] = { checks: `${ok}/${n}`, scoreGap: +(gap / (gn || 1)).toFixed(2), stocks: gn, misses: miss };
   console.log(p.padEnd(3), 'checks', out[p].checks, '| avg score gap', out[p].scoreGap, 'on', gn, 'stocks | misses:', miss.join(' ') || 'none'); }
-R.useProfile('v2'); writeFileSync(new URL('./truth.json', HERE), JSON.stringify(out));
+R.useProfile(R.IN_USE); writeFileSync(new URL('./truth.json', HERE), JSON.stringify(out));

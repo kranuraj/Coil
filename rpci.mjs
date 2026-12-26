@@ -6,8 +6,8 @@ export const CONFIG = {
   momentum: { rsiMin: 55, rsiMax: 100 },   // calibrated: no RSI ceiling
   contraction: { atrRatioMax: 0.75, rangePctMax: 0.12, lookback: 10, weekly: false, wRatioMax: 0.8 },  // weekly: also pass when the last 3 weekly ranges average <= wRatioMax x the prior 10
   tf: { frames: 'DWM' },   // 'DWM' = daily, weekly and monthly must align; 'DW' = daily and weekly
-  outperf: { periods: [63, 126] },              // ~3M and ~6M trading days
-  instCandle: { lookback: 50, bodyMult: 3, volMode: 'mult', volHighOf: 50, volMult: 3.5, minCount: 1 },  // volMode 'high' = highest volume of volHighOf sessions; 'mult' = >= volMult x 50-session average
+  outperf: { periods: [63, 126], mode: 'all' },   // ~3M and ~6M trading days; mode 'all' = beat the index on every period, 'any' = on at least one
+  instCandle: { lookback: 50, bodyMult: 3, volMode: 'mult', volHighOf: 50, volMult: 3.5, minCount: 1, closeNear: 0.7 },  // volMode 'high' = highest volume of volHighOf sessions; 'mult' = >= volMult x 50-session average
   dow: { w: 3, pass: 'up' },   // pass 'up' = Uptrend only; 'notdown' = Uptrend or Sideways
   stExt: { emaLen: 21, atrMult: 3 },   // extended = more than 3 ATR above EMA21
   ltExt: { maxPctAbove200: 0.40 },
@@ -15,10 +15,11 @@ export const CONFIG = {
 
 // Strategy profiles tracked side by side (see track.mjs / weekly.mjs). CONFIG above = v2's settings; IN_USE is applied on load (switched to v4 on 26 Dec 2026).
 export const PROFILES = {
-  v1: { label: 'v1 · original', pe: { max: 40 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 80 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 5, volMode: 'high', volHighOf: 50, lookback: 50 }, dow: { w: 2, pass: 'up' } },
-  v2: { label: 'v2 · calibrated', pe: { max: 40 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50 }, dow: { w: 3, pass: 'up' } },
-  v3: { label: 'v3 · check-matched (challenger)', pe: { max: 60 }, earnings: { epsAlone: 0.15 }, stExt: { atrMult: 3.5 }, momentum: { rsiMax: 100 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50 }, dow: { w: 3, pass: 'up' } },
-  v4: { label: 'v4 · v2 + daily/weekly alignment (in use)', pe: { max: 40 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50 }, dow: { w: 3, pass: 'up' } },
+  v1: { label: 'v1 · original', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 80 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 5, volMode: 'high', volHighOf: 50, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 2, pass: 'up' } },
+  v2: { label: 'v2 · calibrated', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 3, pass: 'up' } },
+  v3: { label: 'v3 · check-matched (challenger)', pe: { max: 60, pegMax: 2 }, earnings: { epsAlone: 0.15 }, stExt: { atrMult: 3.5 }, momentum: { rsiMax: 100 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 3, pass: 'up' } },
+  v4: { label: 'v4 · v2 + daily/weekly alignment (in use)', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 3, pass: 'up' } },
+  v5: { label: 'v5 · creator-matched: looser institutional candles, outperformance (either period), valuation (challenger)', pe: { max: 60, pegMax: 3 }, earnings: { epsAlone: 0.15 }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 2, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0 }, outperf: { mode: 'any' }, dow: { w: 3, pass: 'up' } },
 };
 export function useProfile(name) { const p = PROFILES[name]; if (!p) throw new Error('unknown profile ' + name);
   for (const [k, v] of Object.entries(p)) if (k !== 'label') Object.assign(CONFIG[k], v); return p; }
@@ -99,7 +100,7 @@ export function outperformance(b, bench) {
   if (!bench?.length) return { result: 'N/A', pass: null };
   const c = b.map(x => x.c), k = bench.map(x => x.c);
   const rs = CONFIG.outperf.periods.map(n => ret(c, n) - ret(k, n));
-  const pass = rs.every(x => x > 0);
+  const pass = CONFIG.outperf.mode === 'any' ? rs.some(x => x > 0) : rs.every(x => x > 0);
   return { result: pass ? 'YES' : 'NO', pass, detail: rs.map((x, i) => `${CONFIG.outperf.periods[i]}d ${(x * 100).toFixed(1)}%`).join(', ') + ' vs index' };
 }
 export function institutionalCandles(b) {
@@ -108,7 +109,7 @@ export function institutionalCandles(b) {
   for (let i = b.length - I.lookback; i < b.length; i++) if (i > 0) {
     const x = b[i], rng = x.h - x.l || 1e-9;
     const volHigh = I.volMode === 'mult' ? x.v >= I.volMult * av[i - 1] : x.v > Math.max(...b.slice(Math.max(0, i - I.volHighOf), i).map(y => y.v));
-    if (x.c > x.o && body[i] >= I.bodyMult * ab[i - 1] && volHigh && (x.c - x.l) / rng >= 0.7) n++;
+    if (x.c > x.o && body[i] >= I.bodyMult * ab[i - 1] && volHigh && (x.c - x.l) / rng >= (I.closeNear ?? 0.7)) n++;
   }
   return { result: String(n), pass: n >= I.minCount, detail: `up candles with body ≥${I.bodyMult}× average on ${I.volMode === 'mult' ? `≥${I.volMult}× average volume` : `the highest volume of ${I.volHighOf} sessions`}, last ${I.lookback} sessions` };
 }
