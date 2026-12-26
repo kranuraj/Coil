@@ -238,7 +238,7 @@ const probOf = (z, cal) => { const k = cal.findIndex(c => z <= c.hi), b = cal[k 
 log(`model candidates: ${cands.map(c => `${c.id} top ${c.top.hit}% auc ${c.auc}`).join(' · ')} → using ${best.id}`);
 
 // ---------- 6. Paper portfolio (walk-forward) ----------
-const N = 10, HOLD = 20, STOP = 2, COST = 0.002, STEPS = HOLD / STEP;
+const N = 10, HOLD = 20, STOP = 2, COST = 0.002, SLIP = 0.003, STEPS = HOLD / STEP;   // SLIP: price paid above the EMA level on a pullback fill
 const symBars = new Map(stocks.map(s => [s.sym, s.bars]));
 // Entry rule (chosen from the 244-combination grid): half the position at a touch of the 20 EMA, half at the 47 EMA,
 // each waiting up to 15 sessions; each filled half is held 20 sessions; no stop. Unfilled halves stay in cash.
@@ -247,10 +247,10 @@ const emaN = (sym, n) => { const key = sym + ':' + n; if (!emaS.has(key)) { cons
 const legFill = (sym, i, n, upto) => { const b = symBars.get(sym), e = emaN(sym, n); for (let k = i + 1; k <= Math.min(i + WAITE, upto ?? b.length - 1); k++) if (b[k].l <= e[k - 1]) return { j: k, px: Math.min(b[k].o, e[k - 1]) }; return null; };
 function trade(r) {
   const bars = symBars.get(r.sym), i = r.i;
-  if (i + WAITE + HOLD >= bars.length) return null;
+  if (i + HOLD >= bars.length) return null;
   let sum = 0, filled = 0;
-  for (const n of LEGS) { const f = legFill(r.sym, i, n); if (!f) continue; filled++; sum += bars[f.j + HOLD].c / f.px - 1 - COST; }
-  return { r: sum / LEGS.length, stopped: false, filled, exit: dkey(bars[i + WAITE + HOLD].t) };
+  for (const n of LEGS) { const f = legFill(r.sym, i, n, i + HOLD - 1); if (!f) continue; filled++; sum += bars[i + HOLD].c / (f.px * (1 + SLIP)) - 1 - COST; }
+  return { r: sum / LEGS.length, stopped: false, filled, exit: dkey(bars[i + HOLD].t) };
 }
 const pfDates = dates.filter(d => onGrid.has(d)), p0 = pfDates.findIndex(d => d >= PF_START);
 const rebal = pfDates.filter((_, k) => k >= p0 && (k - p0) % STEPS === 0);
@@ -260,7 +260,7 @@ for (const d of rebal) {
   const msc = chosen.make(known), cand = samples.filter(x => x.d === d && x.val >= LIQ);
   if (!cand.length) continue;
   const reg = cand[0].reg, bi = bIdx.get(d);
-  if (bi + WAITE + HOLD >= nB) break;
+  if (bi + HOLD >= nB) break;
   const nifty = bench[bi + HOLD].c / bench[bi].c - 1;
   const pick = sc => [...cand].sort((a, b) => sc(b) - sc(a)).slice(0, N).map(r => ({ sym: r.sym, ...trade(r) })).filter(t => t.r != null);
   const pm = pick(msc), pr = pick(rpciScore), avg = L => L.length ? L.reduce((a, t) => a + t.r, 0) / L.length : 0;
@@ -268,6 +268,14 @@ for (const d of rebal) {
     picks: pm.map(t => [t.sym, +(t.r * 100).toFixed(1), t.stopped ? 1 : 0]) });
   strategies.model.push(...pm); strategies.rpci.push(...pr); if (reg !== 'bear') strategies.modelRegime.push(...pm);
 }
+// Same rule from all STEPS possible start dates (the single schedule above is one of them): avg / worst / best total.
+const robustPf = (() => { const tot = [], dds = [];
+  for (let o = 0; o < STEPS; o++) { let eq = 1, pk = 1, dd = 0;
+    for (const d of pfDates.filter((_, k) => k >= p0 + o && (k - p0 - o) % STEPS === 0)) { const bi = bIdx.get(d); if (bi + HOLD >= nB) break;
+      const cand = samples.filter(x => x.d === d && x.val >= LIQ); if (!cand.length) continue;
+      const L = [...cand].sort((a, b) => rpciScore(b) - rpciScore(a)).slice(0, N).map(trade).filter(Boolean); eq *= 1 + (L.length ? L.reduce((a, t) => a + t.r, 0) / L.length : 0); pk = Math.max(pk, eq); dd = Math.min(dd, eq / pk - 1); }
+    tot.push((eq - 1) * 100); dds.push(dd * 100); }
+  const av = a => +(a.reduce((x, y) => x + y, 0) / a.length).toFixed(1); return { starts: STEPS, avg: av(tot), worst: +Math.min(...tot).toFixed(1), best: +Math.max(...tot).toFixed(1), maxDD: av(dds) }; })();
 function curve(key) {
   let eq = 1, peak = 1, dd = 0; const pts = [{ d: periods[0]?.d, v: 1 }];
   for (const p of periods) { eq *= 1 + p[key]; peak = Math.max(peak, eq); dd = Math.min(dd, eq / peak - 1); pts.push({ d: p.d, v: +eq.toFixed(4) }); }
@@ -295,7 +303,7 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
   regime: curReg, action: curReg === 'bear' ? 'Stay in cash: Nifty is in a downtrend (regime filter).' : 'Buy the list below, equal risk per position.',
   curves: { model: curve('model'), modelRegime: curve('modelRegime'), rpci: curve('rpci'), nifty: curve('nifty') },
   trades: { model: tradesStat(strategies.model), modelRegime: tradesStat(strategies.modelRegime), rpci: tradesStat(strategies.rpci) },
-  periods: [...periods].reverse(), picks: legsNow };
+  periods: [...periods].reverse(), picks: legsNow, robust: robustPf };
 // ---------- 6b. Entry study: buy on pick day vs wait for a pullback to the 10/20 EMA (all 4 start offsets) ----------
 {
   const emaC = new Map(), emaOf = (sym, n, f = 'c') => { const key = sym + n + f; if (!emaC.has(key)) { const b = symBars.get(sym), k = 2 / (n + 1), e = []; b.forEach((x, j) => e.push(j ? x[f] * k + e[j - 1] * (1 - k) : x[f])); emaC.set(key, e); } return emaC.get(key); };
@@ -334,8 +342,8 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
         A.slots += N - list.length; A.miss += N - list.length;
         for (const r of list) {
           const b = symBars.get(r.sym), e = entry(r, m); A.slots++;
-          if (!e || e.j + HOLD >= b.length) { A.miss++; continue; }
-          const ret = b[e.j + HOLD].c / e.px - 1 - COST; A.tr.push(ret); sum += ret;
+          if (!e || r.i + HOLD >= b.length || e.j >= r.i + HOLD) { A.miss++; continue; }
+          const ret = b[r.i + HOLD].c / (e.px * (e.j > r.i ? 1 + SLIP : 1)) - 1 - COST; A.tr.push(ret); sum += ret;
         }
         A.eq *= 1 + sum / N; A.peak = Math.max(A.peak, A.eq); A.dd = Math.min(A.dd, A.eq / A.peak - 1);
       }
@@ -350,8 +358,8 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
     const LV = ['day', 'e10', 'mid', 'e20', 'hi', 'e47'], LN = { day: 'pick day', e10: '10 EMA', mid: '10–20 EMA', e20: '20 EMA', hi: 'band top', e47: '47 EMA' };
     const lvAt = (r, lv, k) => { const e10 = emaOf(r.sym, 10), e20 = emaOf(r.sym, 20); return lv === 'e10' ? e10[k - 1] : lv === 'e20' ? e20[k - 1] : lv === 'mid' ? (e10[k - 1] + e20[k - 1]) / 2 : lv === 'hi' ? emaOf(r.sym, 47, 'h')[k - 1] : emaOf(r.sym, 47)[k - 1]; };
     const fill = (r, lv, wait) => { if (lv === 'day') return { j: r.i, px: r.c }; const b = symBars.get(r.sym); for (let k = r.i + 1; k <= Math.min(r.i + wait, b.length - 1); k++) { const v = lvAt(r, lv, k); if (b[k].l <= v) return { j: k, px: Math.min(b[k].o, v) }; } return null; };
-    const leg = (r, f, ex) => { const b = symBars.get(r.sym); if (!f || f.j + HOLD >= b.length) return null; const lo = emaOf(r.sym, 47, 'l'); let j = f.j + HOLD;
-      if (ex === 'band') for (let k = f.j + 1; k <= f.j + HOLD; k++) if (b[k].c < lo[k]) { j = k; break; } return b[j].c / f.px - 1 - COST; };
+    const leg = (r, f, ex) => { const b = symBars.get(r.sym), end = r.i + HOLD; if (!f || end >= b.length || f.j >= end) return null; const lo = emaOf(r.sym, 47, 'l'); let j = end;
+      if (ex === 'band') for (let k = f.j + 1; k <= end; k++) if (b[k].c < lo[k]) { j = k; break; } return b[j].c / (f.px * (f.j > r.i ? 1 + SLIP : 1)) - 1 - COST; };
     const entries = [...LV.map(a => [a]), ...LV.flatMap((a, x) => LV.slice(x + 1).map(b => [a, b]))];
     const per = new Map();   // cache period candidate lists
     const lists = (o, uni) => { const key = o + uni; if (per.has(key)) return per.get(key); const ds = pfDates.filter((_, k) => k >= p0 + o && (k - p0 - o) % STEPS === 0), out = [];
