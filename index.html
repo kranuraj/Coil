@@ -397,6 +397,8 @@ body{font-size:12.5px}.sb{font-size:12.5px;height:28px}.top .title{font-size:13p
 .pkp{margin-left:auto;font-size:11.5px;font-weight:600;color:var(--acc2);background:color-mix(in srgb,var(--acc2) 12%,transparent);padding:2px 8px;border-radius:99px;white-space:nowrap}
 .pks{color:var(--dim);font-size:12px;margin:2px 0 8px 28px}.pkb{font-variant-numeric:tabular-nums}.pke{color:var(--dim);font-size:12px;margin-top:4px;font-variant-numeric:tabular-nums}.pke span{opacity:.8}
 .pkt{display:flex;gap:28px;flex-wrap:wrap;padding:14px 16px 0}.pkt small{display:block;font-size:11.5px;color:var(--dim)}.pkt b{font-size:18px;font-variant-numeric:tabular-nums}.pkt b span{font-size:13px}.pkl{font-size:12.5px;margin-top:6px;font-variant-numeric:tabular-nums}
+.colh .sh{cursor:pointer;user-select:none}.colh .sh:hover,.colh .sh.on{color:var(--text)}
+table.tbl tr:first-child th{cursor:pointer;user-select:none}table.tbl th.son::after{content:' ↓';color:var(--acc2)}table.tbl th.son.sasc::after{content:' ↑'}
 .pcalc{border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-bottom:10px;font-size:12.5px}
 .pcalc .in{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:var(--dim)}
 .pcalc input{width:92px;height:28px;border:1px solid var(--line2);border-radius:7px;background:var(--hover);color:var(--text);font:inherit;font-size:13px;padding:0 8px;font-variant-numeric:tabular-nums}
@@ -472,7 +474,7 @@ const save=()=>{try{localStorage.setItem('rpci-st',JSON.stringify(st));localStor
 function ring(p,col,s=14){const r=5,c=2*Math.PI*r;return `<svg width="${s}" height="${s}" viewBox="0 0 14 14"><circle cx="7" cy="7" r="${r}" fill="none" stroke="${col}" stroke-width="1.6" opacity=".35"/><circle cx="7" cy="7" r="${r}" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="${c*p} ${c}" transform="rotate(-90 7 7)" stroke-linecap="round"/>${p>=1?`<circle cx="7" cy="7" r="2.5" fill="${col}"/>`:''}</svg>`}
 const VIEWS=[['all','All stocks',()=>true],['sf','Strong · 9+',r=>r.conditions==='Strongly favourable'],['fav','Favourable · 7+',r=>/^(Strongly f|F)avourable/.test(r.conditions)],
  ['setup','Contraction',r=>r.rows[3][1]===1&&r.stage.startsWith('Stage 2')],['inst','Institutional buying',r=>r.rows[6][1]===1],['liq','Liquid (≥ ₹10 Cr)',r=>r.value>=10],['hp','Top picks',r=>r.decile>=10],['bo','Base breakouts',r=>!!r.base],['ch','Score changes',r=>r.total===11&&r.prev!=null&&(r.score>=9)!==(r.prev>=9)],['wl','Watchlist',r=>!!WL[r.symbol]]];
-const SORTS={prob:['Probability',(a,b)=>(b.raw??-9)-(a.raw??-9)||b.pct-a.pct||b.value-a.value],score:['Score',(a,b)=>b.pct-a.pct||b.value-a.value],value:['Traded value',(a,b)=>b.value-a.value],chg:['Change %',(a,b)=>b.chg-a.chg],symbol:['Symbol',(a,b)=>a.symbol.localeCompare(b.symbol)]};
+const SORTS={prob:['Probability',(a,b)=>(b.raw??-9)-(a.raw??-9)||b.pct-a.pct||b.value-a.value],score:['Score',(a,b)=>b.pct-a.pct||b.value-a.value],value:['Traded value',(a,b)=>b.value-a.value],chg:['Change %',(a,b)=>b.chg-a.chg],symbol:['Symbol',(a,b)=>a.symbol.localeCompare(b.symbol)],name:['Company',(a,b)=>(a.name||'').localeCompare(b.name||'')],price:['Price',(a,b)=>b.price-a.price],stage:['Stage',(a,b)=>(a.stage||'').localeCompare(b.stage||'')||b.pct-a.pct]};
 const GROUPS={conditions:['Conditions',r=>r.conditions,CONDS],stage:['Stage',r=>r.stage,[...STAGES,'N/A']],none:['None',()=>'All',['All']]};
 fetch('daily.json').then(r=>r.ok?r.json():null).then(x=>{DY=x;readCard()}).catch(()=>{});
 fetch('results.json').then(r=>r.json()).then(d=>{D=d;D.results.forEach(r=>{r.pct=r.total?r.score/r.total:0;r.stage=r.rows[9][0]});
@@ -486,7 +488,7 @@ function side(){const n=f=>D.results.filter(f).length;
 function pass(r){const v=VIEWS.find(x=>x[0]===st.view);if(v?!v[2](r):r.stage!==st.view)return false;const F=st.filters,q=$('q').value.trim().toLowerCase();
  if(q&&!r.symbol.toLowerCase().includes(q)&&!r.name.toLowerCase().includes(q))return false;
  if(F.cond&&r.conditions!==F.cond)return false;if(F.stage&&r.stage!==F.stage)return false;if(F.check!=null&&r.rows[F.check][1]!==1)return false;if(F.value&&r.value<F.value)return false;if(F.min&&r.score<F.min)return false;return true}
-function apply(){rows=D.results.filter(pass).sort(SORTS[st.sort][1]);const v=VIEWS.find(x=>x[0]===st.view);$('title').innerHTML=`Screener<span>›</span>${v?v[1]:st.view.replace(' - ',' · ')}`;
+function apply(){rows=D.results.filter(pass).sort(SORTS[st.sort][1]);if(st.dir==='rev')rows.reverse();const v=VIEWS.find(x=>x[0]===st.view);$('title').innerHTML=`Screener<span>›</span>${v?v[1]:st.view.replace(' - ',' · ')}`;
  $('grpLbl').textContent=GROUPS[st.group][0];$('sortLbl').textContent=SORTS[st.sort][0];$('count').textContent=`${rows.length.toLocaleString('en-IN')} stocks`;
  const F=st.filters,ch=[];if(F.cond)ch.push(['Conditions',F.cond,'cond']);if(F.stage)ch.push(['Stage',F.stage,'stage']);if(F.check!=null)ch.push(['Passes',D.checks[F.check],'check']);if(F.value)ch.push(['Value','≥ ₹'+F.value+' Cr','value']);if(F.min)ch.push(['Score','≥ '+F.min,'min']);
  $('chips').innerHTML=ch.map(([a,b,k])=>`<span class="chip"><span>${a}</span><span>${b}</span><button data-k="${k}" aria-label="Remove filter">×</button></span>`).join('');
@@ -496,7 +498,7 @@ function render(){const mob=innerWidth<=860,gk=mob?'none':st.group,[,key,order]=
   const icon=st.group==='conditions'?ring(k==='Strongly favourable'?1:k==='Favourable'?.75:k==='Wait on'?.3:.2,CCOL[k]):st.group==='stage'?`<i style="width:8px;height:8px;border-radius:50%;background:${SCOL[k]||'var(--n)'}"></i>`:'';
   h+=`<div class="grp ${c?'closed':''}" data-g="${k}"><span class="car">▾</span>${icon}${k}<span class="ct">${L.length}</span></div>`;
   if(c)continue;L.forEach((r,j)=>{flat.push(r);h+=rowH(r,flat.length-1).replace('class="row"',`class="row${j===0?' f':''}${j===L.length-1?' l':''}"`)})}
- $('list').innerHTML=(h?'<div class="colh"><span></span><span>Ticker</span><span>Company</span><span class="hs">Checks</span><span class="hs">Stage</span><span class="hs">Price</span><span>Chg</span><span class="hs">Value</span><span class="hs">Score</span><span>Prob</span><span></span></div>':'')+h||`<div class="empty">${st.view==='wl'?'Your watchlist is empty. Open any stock and tap ☆ Watch to add it.':st.view==='hp'?'Top picks are calculated in the evening run (5:13 pm IST).':st.view==='ch'?'No stocks crossed the 9 line since the previous session.':$('q').value?'No stocks match your search.':'No stocks match this list and filters. Try Reset in Filter.'}</div>`;if(cur>=flat.length)cur=flat.length-1;mark();
+ $('list').innerHTML=(h?`<div class="colh"><span></span>${[['Ticker','symbol',''],['Company','name',''],['Checks','score','hs'],['Stage','stage','hs'],['Price','price','hs'],['Chg','chg',''],['Value','value','hs'],['Score','score','hs'],['Prob','prob','']].map(([l,k,c])=>`<span class="${c} sh${st.sort===k?' on':''}" data-sk="${k}">${l}${st.sort===k?((st.dir==='rev')!==(k==='symbol'||k==='name'||k==='stage')?' ↑':' ↓'):''}</span>`).join('')}<span></span></div>`:'')+h||`<div class="empty">${st.view==='wl'?'Your watchlist is empty. Open any stock and tap ☆ Watch to add it.':st.view==='hp'?'Top picks are calculated in the evening run (5:13 pm IST).':st.view==='ch'?'No stocks crossed the 9 line since the previous session.':$('q').value?'No stocks match your search.':'No stocks match this list and filters. Try Reset in Filter.'}</div>`;if(cur>=flat.length)cur=flat.length-1;mark();
  $('list').querySelectorAll('.grp').forEach(e=>e.onclick=()=>{const k=st.group+e.dataset.g;closed.has(k)?closed.delete(k):closed.add(k);save();render()});
  $('list').querySelectorAll('.row').forEach(e=>{e.onclick=ev=>{if(ev.target.closest('a'))return;cur=+e.dataset.i;mark();if(ev.target.closest('.ob')){peek();return}const r=flat[cur];window.open('https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(r.symbol),'_blank','noopener')}});}
 function rowH(r,i){const tv=`https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(r.symbol)}`;
@@ -749,4 +751,17 @@ async function compare(){const V=$('pageView');if(!CM){V.innerHTML='<div class="
   <div class="note">Live rows fill in as daily picks mature (10 trading days needed). ✓ = version in use. Base breakouts (v2) live: 5 days ${lv(C.bases.live5)}.</div></div>
  <div class="card"><h2>Today's top 10 picks <small>liquid stocks, ranked by RPCI score</small></h2><table class="tbl"><tr>${P.map((p,i)=>`<th style="color:${col[i]}">${p.id}</th>`).join('')}</tr>
   ${Array.from({length:10},(_,k)=>`<tr>${P.map(p=>{const s=p.picks[k];return `<td>${s?`<a href="https://www.tradingview.com/chart/?symbol=NSE:${encodeURIComponent(s)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${s}</a>`:''}</td>`}).join('')}</tr>`).join('')}</table></div></div>`}
-</script></body></html>
+</script><script>
+document.addEventListener('click',e=>{
+ const h=e.target.closest('.colh .sh');
+ if(h){const k=h.dataset.sk;if(st.sort===k)st.dir=st.dir==='rev'?'':'rev';else{st.sort=k;st.dir=''}
+  try{save()}catch(_){};apply();return}
+ const th=e.target.closest('table.tbl th');if(!th)return;const tr=th.parentElement,tb=tr.closest('table');if(tr!==tb.rows[0])return;
+ const ci=[...tr.children].indexOf(th),dir=th.dataset.dir==='d'?'a':'d';[...tr.children].forEach(x=>{delete x.dataset.dir;x.classList.remove('son','sasc')});th.dataset.dir=dir;th.classList.add('son');if(dir==='a')th.classList.add('sasc');
+ const body=[...tb.rows].slice(1),keep=body.filter(r=>r.children.length!==tr.children.length||[...r.children].some(c=>c.colSpan>1)),srt=body.filter(r=>!keep.includes(r));
+ const val=r=>{const t=(r.children[ci]?.innerText||'').trim(),n=parseFloat(t.replace(/[₹,%+\s]|pp|Cr/g,'').replace('−','-'));return isNaN(n)?t.toLowerCase():n};
+ srt.sort((a,b)=>{const x=val(a),y=val(b),c=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y));return dir==='a'?c:-c});
+ const par=srt[0]?.parentElement;if(par){srt.forEach(r=>par.appendChild(r));keep.forEach(r=>par.appendChild(r))}
+});
+</script>
+</body></html>

@@ -26,7 +26,7 @@ for (const name of Object.keys(R.PROFILES)) {
   out.profiles[name] = { label: R.PROFILES[name].label, n9: scored.filter(x => x.score >= 9).length,
     top: scored.slice(0, N).map(x => [x.s, x.p, x.score]) };
 }
-R.useProfile('v2');
+R.useProfile(R.IN_USE);
 out.profiles.v2.bases = load(new URL('./results.json', HERE)).results.filter(r => r.base && r.value >= LIQ).map(r => [r.symbol, r.price, r.score]);
 const dir = new URL('./history/strategies/', HERE); mkdirSync(dir, { recursive: true });
 writeFileSync(new URL(`${date}.json`, dir), JSON.stringify(out));
