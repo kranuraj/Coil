@@ -21,7 +21,7 @@ for (const name of Object.keys(R.PROFILES)) {
   R.useProfile(name);
   const scored = res.map(r => { const b = bars.get(r.symbol), rows = R.runRPCI(b, bwin, null).rows;
     const fund = r.fu ? [R.valuation(r.fu), R.earningsPower(r.fu)].filter(x => x.pass).length : r.rows.slice(0, 2).filter(x => x[1] === 1).length, rs = R.outperformance(b, bwin);
-    return { s: r.symbol, score: rows.slice(2).filter(x => x.pass).length + fund, rs: parseFloat((rs.detail || '').match(/63d (-?[\d.]+)/)?.[1] || 0), p: r.price }; });
+    return { s: r.symbol, score: rows.slice(2).filter((x, j) => x.pass && !R.CONFIG.ignore.includes(j + 2)).length + fund, rs: parseFloat((rs.detail || '').match(/63d (-?[\d.]+)/)?.[1] || 0), p: r.price }; });
   scored.sort((a, b) => b.score - a.score || b.rs - a.rs);
   out.profiles[name] = { label: R.PROFILES[name].label, n9: scored.filter(x => x.score >= 9).length,
     top: scored.slice(0, N).map(x => [x.s, x.p, x.score]) };

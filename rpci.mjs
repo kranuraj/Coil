@@ -11,18 +11,18 @@ export const CONFIG = {
   dow: { w: 3, pass: 'up' },   // pass 'up' = Uptrend only; 'notdown' = Uptrend or Sideways
   stExt: { emaLen: 21, atrMult: 3 },   // extended = more than 3 ATR above EMA21
   ltExt: { maxPctAbove200: 0.40 },
+  ignore: [],   // check indices left out of the score (still shown); 3 contraction, 6 inst. candles, 7 short-term ext., 8 long-term ext.
 };
 
 // Strategy profiles tracked side by side (see track.mjs / weekly.mjs). CONFIG above = v2's settings; IN_USE is applied on load (switched to v4 on 26 Dec 2026).
 export const PROFILES = {
-  v1: { label: 'v1 · original', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 80 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 5, volMode: 'high', volHighOf: 50, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 2, pass: 'up' } },
-  v2: { label: 'v2 · calibrated', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 3, pass: 'up' } },
-  v3: { label: 'v3 · check-matched (challenger)', pe: { max: 60, pegMax: 2 }, earnings: { epsAlone: 0.15 }, stExt: { atrMult: 3.5 }, momentum: { rsiMax: 100 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 3, pass: 'up' } },
-  v4: { label: 'v4 · v2 + daily/weekly alignment (in use)', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, dow: { w: 3, pass: 'up' } },
-  v5: { label: 'v5 · creator-matched: looser institutional candles, outperformance (either period), valuation (challenger)', pe: { max: 60, pegMax: 3 }, earnings: { epsAlone: 0.15 }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 2, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0 }, outperf: { mode: 'any' }, dow: { w: 3, pass: 'up' } },
+  v2: { label: 'v2 · calibrated', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DWM' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, ignore: [], dow: { w: 3, pass: 'up' } },
+  v4: { label: 'v4 · v2 + daily/weekly alignment (in use)', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, ignore: [], dow: { w: 3, pass: 'up' } },
+  v5: { label: 'v5 · creator-matched: looser institutional candles, outperformance (either period), valuation (challenger)', pe: { max: 60, pegMax: 3 }, earnings: { epsAlone: 0.15 }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 2, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0 }, outperf: { mode: 'any' }, ignore: [], dow: { w: 3, pass: 'up' } },
+  v6: { label: 'v6 · v4 without the 4 checks that hurt (challenger)', pe: { max: 40, pegMax: 2 }, earnings: { epsAlone: null }, stExt: { atrMult: 3 }, momentum: { rsiMax: 100 }, tf: { frames: 'DW' }, instCandle: { bodyMult: 3, volMode: 'mult', volMult: 3.5, lookback: 50, closeNear: 0.7 }, outperf: { mode: 'all' }, ignore: [3, 6, 7, 8], dow: { w: 3, pass: 'up' } },
 };
 export function useProfile(name) { const p = PROFILES[name]; if (!p) throw new Error('unknown profile ' + name);
-  for (const [k, v] of Object.entries(p)) if (k !== 'label') Object.assign(CONFIG[k], v); return p; }
+  for (const [k, v] of Object.entries(p)) if (k === 'ignore') CONFIG.ignore = [...v]; else if (k !== 'label') Object.assign(CONFIG[k], v); return p; }
 export const IN_USE = 'v4';
 useProfile(IN_USE);
 
@@ -159,7 +159,7 @@ export function runRPCI(bars, bench, fundamentals) {
     ['Stage Analysis', stageAnalysis(bars)],
     ['Dow Theory (W)', dowTheoryWeekly(bars)],
   ].map(([name, r]) => ({ name, ...r }));
-  const score = rows.filter(r => r.pass).length, total = rows.filter(r => r.pass !== null).length;
+  const S = rows.filter((r, i) => !CONFIG.ignore.includes(i)), score = S.filter(r => r.pass).length, total = S.filter(r => r.pass !== null).length;
   const pct = total ? score / total : 0;
   // creator's bands on the 11-point scale: 9+ strongly favourable, 7-8 favourable, else wait (scaled when checks are N/A)
   const s11 = total ? score / total * 11 : 0;

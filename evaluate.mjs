@@ -24,7 +24,7 @@ const HERE = new URL('./', import.meta.url);
 const H = [5, 20, 60], STEP = 5, LOOKBACK = 500, WINDOW = 420, CAP = 1, MIN_VAL = 5e6, LIQ = 1e8;
 const CHECKS = ['Valuation', 'Earnings Power', 'Momentum', 'Price Contraction', 'Timeframe Alignment', 'Outperformance',
   'Institutional Candles', 'Short-term Extension', 'Long-term Extension', 'Stage Analysis', 'Dow Theory (W)'];
-const TECH = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+const TECH = [2, 3, 4, 5, 6, 7, 8, 9, 10].filter(k => !R.CONFIG.ignore.includes(k));
 const load = f => JSON.parse(readFileSync(f, 'utf8'));
 const toBars = a => a.map(b => Array.isArray(b) ? { t: b[0], o: b[1], h: b[2], l: b[3], c: b[4], v: b[5] } : b);
 const dkey = t => new Date(t + 5.5 * 3600e3).toISOString().slice(0, 10);
