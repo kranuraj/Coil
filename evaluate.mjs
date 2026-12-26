@@ -358,26 +358,27 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
     const LV = ['day', 'e10', 'mid', 'e20', 'hi', 'e47'], LN = { day: 'pick day', e10: '10 EMA', mid: '10–20 EMA', e20: '20 EMA', hi: 'band top', e47: '47 EMA' };
     const lvAt = (r, lv, k) => { const e10 = emaOf(r.sym, 10), e20 = emaOf(r.sym, 20); return lv === 'e10' ? e10[k - 1] : lv === 'e20' ? e20[k - 1] : lv === 'mid' ? (e10[k - 1] + e20[k - 1]) / 2 : lv === 'hi' ? emaOf(r.sym, 47, 'h')[k - 1] : emaOf(r.sym, 47)[k - 1]; };
     const fill = (r, lv, wait) => { if (lv === 'day') return { j: r.i, px: r.c }; const b = symBars.get(r.sym); for (let k = r.i + 1; k <= Math.min(r.i + wait, b.length - 1); k++) { const v = lvAt(r, lv, k); if (b[k].l <= v) return { j: k, px: Math.min(b[k].o, v) }; } return null; };
-    const leg = (r, f, ex) => { const b = symBars.get(r.sym), end = r.i + HOLD; if (!f || end >= b.length || f.j >= end) return null; const lo = emaOf(r.sym, 47, 'l'); let j = end;
+    const leg = (r, f, ex) => { const b = symBars.get(r.sym), end = ex === 'fill' && f ? f.j + HOLD : r.i + HOLD; if (!f || end >= b.length || f.j >= end) return null; const lo = emaOf(r.sym, 47, 'l'); let j = end;
       if (ex === 'band') for (let k = f.j + 1; k <= end; k++) if (b[k].c < lo[k]) { j = k; break; } return b[j].c / (f.px * (f.j > r.i ? 1 + SLIP : 1)) - 1 - COST; };
     const entries = [...LV.map(a => [a]), ...LV.flatMap((a, x) => LV.slice(x + 1).map(b => [a, b]))];
     const per = new Map();   // cache period candidate lists
-    const lists = (o, uni) => { const key = o + uni; if (per.has(key)) return per.get(key); const ds = pfDates.filter((_, k) => k >= p0 + o && (k - p0 - o) % STEPS === 0), out = [];
+    const lists = (o, uni, cs = STEPS) => { const key = o + uni + cs; if (per.has(key)) return per.get(key); const ds = pfDates.filter((_, k) => k >= p0 + o && (k - p0 - o) % cs === 0), out = [];
       for (const d of ds) { const bi = bIdx.get(d); if (bi + HOLD + 15 >= nB) break; const cand = samples.filter(x => x.d === d && x.val >= LIQ); if (!cand.length) continue;
         const pool = uni === 'band' ? cand.filter(bandOK) : cand; out.push({ d, nifty: bench[bi + HOLD].c / bench[bi].c - 1, list: [...pool].sort((a, b) => rpciScore(b) - rpciScore(a)).slice(0, N) }); }
       per.set(key, out); return out; };
     const grid = [];
-    for (const uni of ['top', 'band']) for (const en of entries) for (const wait of [5, 10, 15]) for (const ex of ['hold', 'band']) {
+    for (const uni of ['top', 'band']) for (const en of entries) for (const wait of [5, 10, 15]) for (const ex of ['hold', 'band', 'fill']) {
       if (en.length === 1 && en[0] === 'day' && wait !== 10) continue;
+      const cs = ex === 'fill' ? Math.ceil((wait + HOLD) / STEP) : STEPS;   // 'fill': hold 20 after each buy; periods spaced wait+20 apart so they never overlap
       const tot = [], dds = [], trades = [], firstHalf = [], secondHalf = []; let slots = 0, used = 0;
-      for (let o = 0; o < STEPS; o++) { let eq = 1, pk = 1, dd = 0; const L = lists(o, uni);
+      for (let o = 0; o < cs; o++) { let eq = 1, pk = 1, dd = 0; const L = lists(o, uni, cs);
         L.forEach((P, pi) => { let sum = 0;
           for (const r of P.list) for (const lv of en) { const w = 1 / en.length; slots += w; const g = leg(r, fill(r, lv, wait), ex); if (g == null) continue; used += w; sum += g * w; trades.push(g); }
           const pr = sum / N; eq *= 1 + pr; pk = Math.max(pk, eq); dd = Math.min(dd, eq / pk - 1); (pi < L.length / 2 ? firstHalf : secondHalf).push(pr); });
         tot.push((eq - 1) * 100); dds.push(dd * 100); }
-      const cmp = a => a.reduce((e, x) => e * (1 + x), 1) ** (1 / STEPS) - 1;
-      grid.push({ id: `${uni}|${en.join('+')}|w${wait}|${ex}`, name: `${uni === 'top' ? 'Top picks' : 'Band scan'} · ${en.map(x => LN[x]).join(' + ')} · wait ${wait}d · ${ex === 'band' ? 'exit below band' : 'hold 20d'}`,
-        avg: +(tot.reduce((a, x) => a + x, 0) / STEPS).toFixed(1), worst: +Math.min(...tot).toFixed(1), best: +Math.max(...tot).toFixed(1), maxDD: +(dds.reduce((a, x) => a + x, 0) / STEPS).toFixed(1),
+      const cmp = a => a.reduce((e, x) => e * (1 + x), 1) ** (1 / cs) - 1;
+      grid.push({ id: `${uni}|${en.join('+')}|w${wait}|${ex}`, name: `${uni === 'top' ? 'Top picks' : 'Band scan'} · ${en.map(x => LN[x]).join(' + ')} · wait ${wait}d · ${ex === 'band' ? 'exit below band' : ex === 'fill' ? 'hold 20d after buy' : 'sell at rebalance'}`,
+        avg: +(tot.reduce((a, x) => a + x, 0) / cs).toFixed(1), worst: +Math.min(...tot).toFixed(1), best: +Math.max(...tot).toFixed(1), maxDD: +(dds.reduce((a, x) => a + x, 0) / cs).toFixed(1),
         perTrade: trades.length ? +(trades.reduce((a, x) => a + x, 0) / trades.length * 100).toFixed(2) : 0, win: trades.length ? +(trades.filter(x => x > 0).length / trades.length * 100).toFixed(1) : 0,
         invested: +(used / Math.max(1, slots) * 100).toFixed(0), h1: +(cmp(firstHalf) * 100).toFixed(1), h2: +(cmp(secondHalf) * 100).toFixed(1) });
     }
