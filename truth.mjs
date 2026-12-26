@@ -3,6 +3,7 @@
 //   node truth.mjs <barsCacheDir>   -> prints a table and writes truth.json (used by weekly.mjs when present)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import * as R from './rpci.mjs';
+import './v6load.mjs';
 const CACHE = process.argv[2], HERE = new URL('./', import.meta.url);
 const T = JSON.parse(readFileSync(new URL('./creator-truth.json', HERE), 'utf8')), res = JSON.parse(readFileSync(new URL('./results.json', HERE), 'utf8')).results;
 const C = ['VAL', 'ERN', 'MOM', 'CON', 'TFA', 'OPF', 'INS', 'STX', 'LTX', 'STG', 'DOW'];

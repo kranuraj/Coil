@@ -1,0 +1,197 @@
+[
+ {
+  "tunedAt": "2026-12-26T15:32:19.639Z",
+  "from": {
+   "pe": {
+    "max": 40,
+    "pegMax": 2
+   },
+   "earnings": {
+    "epsAlone": null
+   },
+   "stExt": {
+    "atrMult": 3
+   },
+   "momentum": {
+    "rsiMax": 100
+   },
+   "tf": {
+    "frames": "DW"
+   },
+   "instCandle": {
+    "bodyMult": 3,
+    "volMode": "mult",
+    "volMult": 3.5,
+    "lookback": 50,
+    "closeNear": 0.7
+   },
+   "outperf": {
+    "mode": "all"
+   },
+   "ignore": [
+    3,
+    6,
+    7,
+    8
+   ],
+   "dow": {
+    "w": 3,
+    "pass": "up"
+   }
+  },
+  "to": {
+   "pe": {
+    "max": 40,
+    "pegMax": 2
+   },
+   "earnings": {
+    "epsAlone": null
+   },
+   "stExt": {
+    "atrMult": 3
+   },
+   "momentum": {
+    "rsiMax": 100
+   },
+   "tf": {
+    "frames": "DW"
+   },
+   "instCandle": {
+    "bodyMult": 3,
+    "volMode": "mult",
+    "volMult": 3.5,
+    "lookback": 50,
+    "closeNear": 0.7
+   },
+   "outperf": {
+    "mode": "all"
+   },
+   "ignore": [
+    3,
+    6,
+    7,
+    8
+   ],
+   "dow": {
+    "w": 3,
+    "pass": "notdown"
+   }
+  },
+  "result": {
+   "J": 11.15,
+   "avg": 17.4,
+   "worst": -5,
+   "maxDD": -7.5,
+   "hit": 48.5
+  },
+  "steps": [
+   {
+    "step": "start",
+    "J": 8.15,
+    "avg": 15.5,
+    "worst": -6.3,
+    "maxDD": -8.4,
+    "hit": 48.2
+   },
+   {
+    "step": "Price Contraction in/out of score",
+    "keep": false,
+    "J": -1.3,
+    "avg": 9.1,
+    "worst": -11.5,
+    "maxDD": -9.3,
+    "hit": 50.2
+   },
+   {
+    "step": "Institutional Candles in/out of score",
+    "keep": false,
+    "J": 16.7,
+    "avg": 19.4,
+    "worst": 0.8,
+    "maxDD": -6.2,
+    "hit": 47.7
+   },
+   {
+    "step": "Short-term Extension in/out of score",
+    "keep": false,
+    "J": 14.25,
+    "avg": 17.1,
+    "worst": 1.9,
+    "maxDD": -7.6,
+    "hit": 47.5
+   },
+   {
+    "step": "Long-term Extension in/out of score",
+    "keep": false,
+    "J": 0.65,
+    "avg": 7.7,
+    "worst": -7.9,
+    "maxDD": -6.2,
+    "hit": 48.8
+   },
+   {
+    "step": "RSI floor 50",
+    "keep": false,
+    "J": 6.9,
+    "avg": 15.3,
+    "worst": -8.1,
+    "maxDD": -8.7,
+    "hit": 48.1
+   },
+   {
+    "step": "RSI floor 60",
+    "keep": false,
+    "J": 2.55,
+    "avg": 10.9,
+    "worst": -8.1,
+    "maxDD": -8.6,
+    "hit": 49.1
+   },
+   {
+    "step": "timeframe alignment D+W vs D+W+M",
+    "keep": false,
+    "J": 2.55,
+    "avg": 12.9,
+    "worst": -12.3,
+    "maxDD": -8.4,
+    "hit": 48.8
+   },
+   {
+    "step": "outperformance all vs either period",
+    "keep": false,
+    "J": 8.35,
+    "avg": 15.7,
+    "worst": -6.3,
+    "maxDD": -8.4,
+    "hit": 48.2
+   },
+   {
+    "step": "institutional candles looser/stricter",
+    "keep": false,
+    "J": 8.15,
+    "avg": 15.5,
+    "worst": -6.3,
+    "maxDD": -8.4,
+    "hit": 48.2
+   },
+   {
+    "step": "P/E limit 40 vs 60",
+    "keep": false,
+    "J": 8.15,
+    "avg": 15.5,
+    "worst": -6.3,
+    "maxDD": -8.4,
+    "hit": 48.2
+   },
+   {
+    "step": "Dow theory: uptrend only vs not down",
+    "keep": true,
+    "J": 11.15,
+    "avg": 17.4,
+    "worst": -5,
+    "maxDD": -7.5,
+    "hit": 48.5
+   }
+  ]
+ }
+]

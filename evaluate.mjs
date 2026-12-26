@@ -14,11 +14,12 @@
 //  - Live log: daily snapshots (all 11 checks, point-in-time) scored as they mature.
 import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
 import * as R from './rpci.mjs';
+import './v6load.mjs';
 
 const CACHE = process.argv[2];
 const PROFILE = process.env.RPCI_PROFILE || '';
 if (PROFILE) R.useProfile(PROFILE);
-const SUF = PROFILE ? '-' + PROFILE : '';
+const SUF = process.env.RPCI_TAG ? '-' + process.env.RPCI_TAG : PROFILE ? '-' + PROFILE : '';
 if (!CACHE) { console.error('usage: node evaluate.mjs <barsCacheDir>'); process.exit(1); }
 const HERE = new URL('./', import.meta.url);
 const H = [5, 20, 60], STEP = 5, LOOKBACK = 500, WINDOW = 420, CAP = 1, MIN_VAL = 5e6, LIQ = 1e8;

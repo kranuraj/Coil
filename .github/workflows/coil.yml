@@ -39,6 +39,7 @@ jobs:
           if [ "${{ inputs.mode }}" = "intraday" ] || { [ "$H" -ge 0900 ] && [ "$H" -lt 1530 ]; }; then echo "market hours: skip"; exit 0; fi
           node track.mjs bars
           node --max-old-space-size=6000 evaluate.mjs bars
+          node tune.mjs bars || echo "v6 self-tuning failed (v6 keeps its last settings)"   # monthly: runs at most once every 28 days
       - name: Commit (Vercel deploys on push)
         run: |
           git config user.name "kranuraj"; git config user.email "kranuraj@users.noreply.github.com"

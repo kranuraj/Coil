@@ -1,0 +1,48 @@
+{
+ "tunedAt": "2026-12-26T15:32:19.639Z",
+ "config": {
+  "pe": {
+   "max": 40,
+   "pegMax": 2
+  },
+  "earnings": {
+   "epsAlone": null
+  },
+  "stExt": {
+   "atrMult": 3
+  },
+  "momentum": {
+   "rsiMax": 100
+  },
+  "tf": {
+   "frames": "DW"
+  },
+  "instCandle": {
+   "bodyMult": 3,
+   "volMode": "mult",
+   "volMult": 3.5,
+   "lookback": 50,
+   "closeNear": 0.7
+  },
+  "outperf": {
+   "mode": "all"
+  },
+  "ignore": [
+   3,
+   6,
+   7,
+   8
+  ],
+  "dow": {
+   "w": 3,
+   "pass": "notdown"
+  }
+ },
+ "result": {
+  "J": 11.15,
+  "avg": 17.4,
+  "worst": -5,
+  "maxDD": -7.5,
+  "hit": 48.5
+ }
+}

@@ -5,6 +5,7 @@
 // plus today's base breakouts. Saved to history/strategies/<date>.json with entry prices; weekly.mjs scores them later.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import * as R from './rpci.mjs';
+import './v6load.mjs';
 
 const CACHE = process.argv[2];
 if (!CACHE) { console.error('usage: node track.mjs <barsCacheDir>'); process.exit(1); }
