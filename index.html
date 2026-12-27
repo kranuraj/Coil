@@ -1,7 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#000000"><meta name="theme-color" media="(prefers-color-scheme: light)" content="#f2f2f7"><link rel="icon" href="favicon.ico?v=3" sizes="48x48"><link rel="icon" href="icon.svg?v=3" type="image/svg+xml"><link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png?v=3"><link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png?v=3"><link rel="apple-touch-icon" href="icon-180.png?v=3">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Coil">
-<title>Coil · RPCI stock screener</title>
+<title>Coil · stock screener</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#08090a;--panel:#0f1011;--row:#101112;--hover:#17181b;--sel:#1c1d22;--line:#1f2023;--line2:#2a2b30;--text:#f7f8f8;--sub:#8a8f98;--dim:#80848c;--acc:#5e6ad2;--acc2:#7170ff;
@@ -430,6 +430,18 @@ aside .sb[data-page]{height:28px}@media(max-width:860px){aside .sb[data-page]{he
 /* simplified navigation */
 #count,.mreg,#regime,#openPal,#theme{display:none!important}
 @media(max-width:860px){aside #views{display:none}aside .anah{margin-top:8px}}
+
+/* admin-only analysis */
+body:not(.admin) .anah,body:not(.admin) aside [data-page],body:not(.admin) #tabs [data-tab=insights],body:not(.admin) #tabs [data-tab=portfolio],body:not(.admin) .pnote a[href="#insights"]{display:none!important}
+#adm{position:fixed;top:12px;right:14px;z-index:60;width:34px;height:34px;border-radius:50%;border:1px solid var(--line2);background:var(--bg);color:var(--text);display:grid;place-items:center;cursor:pointer;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+body.admin #adm{background:var(--text);color:var(--bg)}
+.top{padding-right:58px!important}
+#admDlg{position:fixed;inset:0;z-index:90;background:rgba(0,0,0,.35);display:none;place-items:center}#admDlg.open{display:grid}
+#admDlg form{background:var(--bg);color:var(--text);border-radius:14px;padding:20px;width:min(320px,calc(100vw - 32px));box-shadow:0 10px 40px rgba(0,0,0,.25)}
+#admDlg h3{margin:0 0 4px;font-size:16px}#admDlg p{margin:0 0 12px;color:var(--dim);font-size:13px}
+#admDlg input{width:100%;box-sizing:border-box;height:38px;border:1px solid var(--line2);border-radius:9px;background:var(--hover);color:var(--text);font:inherit;padding:0 10px}
+#admDlg .b{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#admDlg button{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:none;color:var(--text);font:inherit;cursor:pointer}#admDlg button.p{background:var(--text);color:var(--bg);border-color:var(--text)}
+#admDlg .err{color:var(--r);font-size:12.5px;min-height:16px;margin-top:6px}
 </style></head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="72" height="72"><rect width="512" height="512" rx="112" fill="#4f46e5"/><rect class="b1" x="116" y="318" width="280" height="64" rx="32" fill="#fff"/><rect class="b2" x="156" y="224" width="200" height="64" rx="32" fill="#fff"/><rect class="b3" x="196" y="130" width="120" height="64" rx="32" fill="#fff"/></svg><b>Coil</b><span>Scanning 2,500+ NSE stocks…</span></div>
 <div class="app">
@@ -582,7 +594,7 @@ let DYI=null;function insights(){DYI=DY;const B=A.backtest,L=A.live,M=A.model,G=
  const bk=B.buckets.filter(b=>b[HK[h]].n>200),bmx=Math.max(...bk.map(b=>b[HK[h]].hit));
  const ch=M.candidates.find(c=>c.id===M.chosen);
  $('pageView').innerHTML=pgTop('Insights',hzSeg())+`<div class="pg">
- <h1>Which RPCI criteria actually work?</h1>
+ <h1>Which criteria actually work?</h1>
  <p class="lead">Every check is replayed on past prices for all NSE stocks and scored on whether the stock beat the Nifty 50 over the next ${HZ[h]}. Re-computed after every trading day.</p>
  <div class="kpis">
   <div class="kpi"><b>${B.samples.toLocaleString('en-IN')}</b><span>stock-days backtested · ${B.from} → ${B.to}</span></div>
@@ -607,7 +619,7 @@ let DYI=null;function insights(){DYI=DY;const B=A.backtest,L=A.live,M=A.model,G=
  <div class="note">Regime: bull = Nifty above its 200-day average with a rising 50-day; bear = below with a falling 50-day. Highlighted column = today. Checks that flip sign between regimes should be trusted only in the regime where they help.</div></div>
  <div class="card"><h2>Threshold tuning <small>best rule on older 70% of dates, checked on newer 30%</small></h2><table class="tbl"><tr><th>Check · measure</th><th>Current rule</th><th class="n">Test edge</th><th>Best rule (train)</th><th class="n">Test edge</th><th>Result</th></tr>
  ${A.tuning.map(t=>`<tr><td>${t.check} <span style="color:var(--dim)">· ${t.label}</span></td><td>${t.current.rule}</td><td class="n ${cl(t.current.test)}">${f1(t.current.test)}</td><td>${t.best?t.best.rule:'—'}</td><td class="n ${cl(t.best?.test)}">${f1(t.best?.test)}</td><td>${t.holds?'<span class="tag good">Improves</span>':'<span class="tag">Keep current</span>'}</td></tr>`).join('')}</table>
- <div class="note">"Improves" = the alternative rule also did better on dates it was not tuned on. RPCI's own rules are left unchanged; these findings feed the ranking.</div></div>
+ <div class="note">"Improves" = the alternative rule also did better on dates it was not tuned on. The scoring rules are left unchanged; these findings feed the ranking.</div></div>
  <div class="g2">
  <div class="card"><h2>Hit rate by technical score <small>out of 9 · ${HZ[h]}</small></h2><div class="bd"><div class="cols">${bk.map(b=>`<div class="col"><b>${b[HK[h]].hit}%</b><i style="height:${b[HK[h]].hit/bmx*110}px;opacity:${.45+.55*b.score/9}"></i>${b.score}</div>`).join('')}</div></div></div>
  <div class="card"><h2>Strongest sectors today <small>median 3-month return vs Nifty</small></h2><table class="tbl">${S.today.slice(0,8).map(x=>`<tr><td>${x.sector}</td><td class="n ${cl(x.rs63)}">${f1(x.rs63)}%</td></tr>`).join('')}</table></div>
@@ -629,7 +641,7 @@ function lineChart(series,w=innerWidth<=860?440:1000,hgt=innerWidth<=860?240:260
  const xl=series[0].pts.map((p,i)=>i%Math.ceil(n/6)===0?`<text x="${X(i)}" y="${hgt-6}" text-anchor="middle" fill="var(--dim)" font-size="11">${(p.d||'').slice(0,7)}</text>`:'').join('');
  return `<svg viewBox="0 0 ${w} ${hgt}" width="100%" style="display:block">${grid}${xl}${series.map(s=>`<polyline fill="none" stroke="${s.c}" stroke-width="${s.w||2}" ${s.dash?'stroke-dasharray="5 4"':''} stroke-linejoin="round" points="${s.pts.map((p,i)=>`${X(i)},${Y(p.v)}`).join(' ')}"/>`).join('')}</svg>`}
 function portfolio(){const C=P.curves,T=P.trades,R=P.rules,useRegime=C.modelRegime.total>C.model.total;
- const S=[{k:'model',n:'Strategy (ranking in use)',c:'var(--acc2)',w:2.5},{k:'modelRegime',n:'+ regime filter',c:'var(--o)',dash:1},{k:'rpci',n:'RPCI score top 10',c:'var(--g)',dash:1},{k:'nifty',n:'Nifty 50',c:'var(--sub)'}];
+ const S=[{k:'model',n:'Strategy (ranking in use)',c:'var(--acc2)',w:2.5},{k:'modelRegime',n:'+ regime filter',c:'var(--o)',dash:1},{k:'rpci',n:'Coil score top 10',c:'var(--g)',dash:1},{k:'nifty',n:'Nifty 50',c:'var(--sub)'}];
  const action=P.regime==='bear'&&useRegime?'Regime filter says stay in cash: the Nifty is in a downtrend.':'Buy the list below with equal risk per position. Review again in 20 sessions.';
  $('pageView').innerHTML=pgTop('Paper portfolio')+`<div class="pg">
  <h1>Paper portfolio</h1><p class="lead">Every ${R.hold} sessions, buy the top ${R.n} liquid stocks (≥ ₹${R.minValueCr} Cr traded) by the ranking in use, ${R.legs?`buying half at a pullback to the 20 EMA and half at the 47 EMA (each waits up to ${R.wait} sessions), selling everything at the next rebalance (${R.hold} sessions after the pick), with 0.3% slippage on pullback fills with no stop and ${(R.cost*100).toFixed(1)}% costs`:`with a ${R.stopATR}×ATR stop and ${(R.cost*100).toFixed(1)}% costs`}. Walk-forward: each rebalance only uses data known on that date.</p>
@@ -640,7 +652,7 @@ function portfolio(){const C=P.curves,T=P.trades,R=P.rules,useRegime=C.modelRegi
  <div class="card"><h2>This period's picks <small>picked ${P.asOf} · half at 20 EMA, half at 47 EMA</small></h2>${(()=>{const px=Object.fromEntries((D&&D.results||[]).map(r=>[r.symbol,r.price]));let inv=0,now=0;P.picks.forEach(x=>{x.now=px[x.sym];(x.legs||[]).forEach(l=>{if(l.status==='filled'&&x.now){inv+=l.qty*l.px;now+=l.qty*x.now}})});return `<div class="pkt"><div><small>Invested so far</small><b>₹${Math.round(inv).toLocaleString('en-IN')}</b></div>${inv?`<div><small>Profit / loss on filled buys</small><b class="${cl(now-inv)}">${now>=inv?'+':'−'}₹${Math.abs(Math.round(now-inv)).toLocaleString('en-IN')} <span>(${pz((now/inv-1)*100,2)}%)</span></b></div>`:''}<div><small>Prices as of</small><b>${String(D&&D.asOf||'').slice(0,10)}</b></div></div>`})()}<div class="picks">
  ${P.picks.map((x,i)=>`<a class="pk" href="https://luxboom-txfl.vercel.app/chart/NSE/${encodeURIComponent(x.sym)}" target="_blank" rel="noopener"><div class="pk1"><span class="pkn">${i+1}</span><b>${x.sym}</b><span class="pkp">${x.p}% odds</span></div><div class="pks">${x.sector||'&nbsp;'}${x.now?' · now ₹'+x.now.toLocaleString('en-IN'):''}</div>${(x.legs||[]).map(l=>`<div class="pkb">${l.ema} EMA: ${l.status==='filled'?`<b>bought ${l.qty} @ ₹${l.px.toLocaleString('en-IN')}</b>${x.now?` <span class="${cl(x.now-l.px)}">(${pz((x.now/l.px-1)*100,1)}%)</span>`:''}`:l.status==='waiting'?`buy near <b>₹${l.level.toLocaleString('en-IN')}</b> <span class="pke">· ${l.daysLeft} days left</span>`:'<span class="pke">no pullback, stays in cash</span>'}</div>`).join('')}</a>`).join('')}</div>
  <div class="note">Paper trading only. Not investment advice. Past backtest results do not guarantee future returns.</div></div>
- <div class="card"><h2>Rebalance history</h2><table class="tbl hist"><tr><th>Date</th><th>Regime</th><th class="n">Strategy</th><th class="n">RPCI top 10</th><th class="n">Nifty</th><th>Picks (return %, ✕ = stopped)</th></tr>
+ <div class="card"><h2>Rebalance history</h2><table class="tbl hist"><tr><th>Date</th><th>Regime</th><th class="n">Strategy</th><th class="n">Score top 10</th><th class="n">Nifty</th><th>Picks (return %, ✕ = stopped)</th></tr>
  ${P.periods.map(p=>`<tr><td>${p.d}</td><td style="text-transform:capitalize">${p.reg}</td><td class="n ${cl(p.model)}">${f1(p.model*100)}%</td><td class="n ${cl(p.rpci)}">${f1(p.rpci*100)}%</td><td class="n ${cl(p.nifty)}">${f1(p.nifty*100)}%</td><td style="color:var(--dim);font-size:12px;white-space:normal">${p.picks.map(([s,r,x])=>`${s} <span class="${cl(r)}">${f1(r)}</span>${x?'✕':''}`).join(' · ')}</td></tr>`).join('')}</table></div></div>`}
 
 function navOpen(){document.body.classList.add('nav')}function navClose(){document.body.classList.remove('nav')}
@@ -751,7 +763,7 @@ async function compare(){const V=$('pageView');if(!CM){V.innerHTML='<div class="
   <tr><td>Avg gap to creator's score</td>${P.map(p=>`<td class="n">${p.truth?p.truth.scoreGap:'—'}</td>`).join('')}</tr>
   <tr><td>Base breakout edge</td>${P.map(p=>`<td class="n">${cell(p.baseEdge,' pp')}</td>`).join('')}</tr></table>
   <div class="note">Live rows fill in as daily picks mature (10 trading days needed). ✓ = version in use. Base breakouts (v2) live: 5 days ${lv(C.bases.live5)}.</div></div>
- <div class="card"><h2>Today's top 10 picks <small>liquid stocks, ranked by RPCI score</small></h2><table class="tbl"><tr>${P.map((p,i)=>`<th style="color:${col[i]}">${p.id}</th>`).join('')}</tr>
+ <div class="card"><h2>Today's top 10 picks <small>liquid stocks, ranked by Coil score</small></h2><table class="tbl"><tr>${P.map((p,i)=>`<th style="color:${col[i]}">${p.id}</th>`).join('')}</tr>
   ${Array.from({length:10},(_,k)=>`<tr>${P.map(p=>{const s=p.picks[k];return `<td>${s?`<a href="https://luxboom-txfl.vercel.app/chart/NSE/${encodeURIComponent(s)}" target="_blank" rel="noopener" style="color:var(--text);text-decoration:none">${s}</a>`:''}</td>`}).join('')}</tr>`).join('')}</table></div></div>`}
 </script><script>
 document.addEventListener('click',e=>{
@@ -766,5 +778,18 @@ document.addEventListener('click',e=>{
  srt.sort((a,b)=>{const x=val(a),y=val(b),c=typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y));return dir==='a'?c:-c});
  const par=srt[0]?.parentElement;if(par){srt.forEach(r=>par.appendChild(r));keep.forEach(r=>par.appendChild(r))}
 });
+</script>
+<button id="adm" aria-label="Admin" title="Admin"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></button>
+<div id="admDlg"><form id="admForm"><h3 id="admT">Admin</h3><p id="admP">Enter the admin password to see the analysis pages.</p><input id="admPw" type="password" autocomplete="current-password" placeholder="Password"><div class="err" id="admErr"></div><div class="b"><button type="button" id="admX">Cancel</button><button class="p" id="admGo">Unlock</button></div></form></div>
+<script>
+(()=>{const H='fe9bdebb331cf0e0381396d3f59260ae0a2f57d3ef54437f6ead36b1f0606ca0',K='coil-admin',b=document.body,d=document.getElementById('admDlg'),pw=document.getElementById('admPw'),er=document.getElementById('admErr');
+ const on=()=>{try{return localStorage.getItem(K)===H}catch(_){return false}};
+ const sync=()=>{b.classList.toggle('admin',on());const p=location.hash.slice(1);if(!on()&&(p==='insights'||p==='portfolio'||p==='compare'))location.hash='';};
+ const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
+ document.getElementById('adm').onclick=()=>{const a=on();document.getElementById('admT').textContent=a?'Admin mode is on':'Admin';document.getElementById('admP').textContent=a?'You can see the analysis pages on this device.':'Enter the admin password to see the analysis pages.';pw.style.display=a?'none':'';document.getElementById('admGo').textContent=a?'Log out':'Unlock';er.textContent='';pw.value='';d.classList.add('open');if(!a)setTimeout(()=>pw.focus(),50)};
+ document.getElementById('admX').onclick=()=>d.classList.remove('open');d.onclick=e=>{if(e.target===d)d.classList.remove('open')};
+ document.getElementById('admForm').onsubmit=async e=>{e.preventDefault();if(on()){try{localStorage.removeItem(K)}catch(_){}d.classList.remove('open');sync();return}
+  if(await sha(pw.value)===H){try{localStorage.setItem(K,H)}catch(_){}d.classList.remove('open');sync()}else{er.textContent='Wrong password';pw.select()}};
+ addEventListener('hashchange',sync);sync();})();
 </script>
 </body></html>

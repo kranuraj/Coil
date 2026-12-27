@@ -6,7 +6,7 @@
   "waitDays": 10,
   "cost": 0.002,
   "stop": "none",
-  "ranking": "RPCI score",
+  "ranking": "Coil score",
   "from": "2025-09-01"
  },
  "nifty": {

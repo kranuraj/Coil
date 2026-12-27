@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Live forward tracking of both strategy profiles.
 //   node track.mjs <barsCacheDir>        (daily, after scan-all.mjs and daily.mjs)
-// For each profile: today's top 10 liquid stocks (>= Rs 10 Cr traded) by RPCI score (ties: 3-month excess return),
+// For each profile: today's top 10 liquid stocks (>= Rs 10 Cr traded) by Coil score (ties: 3-month excess return),
 // plus today's base breakouts. Saved to history/strategies/<date>.json with entry prices; weekly.mjs scores them later.
 import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import * as R from './rpci.mjs';

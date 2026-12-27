@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// RPCI evaluation layer.
+// Coil evaluation layer.
 //   node rpci/evaluate.mjs <barsCacheDir>
 // Inputs: cached daily bars (scan-all.mjs with RPCI_CACHE), rpci/history/*.json snapshots, rpci/results.json, rpci/sectors.json.
 // Outputs: rpci/analytics.json, rpci/portfolio.json, and per-stock probability/sector fields added to results.json.
@@ -187,7 +187,7 @@ const tuning = SWEEPS.map(sw => {
 log('regime, sector, tuning done');
 
 // ---------- 5. Logistic model ----------
-const FEATS = [...TECH.map(k => ['RPCI · ' + CHECKS[k], x => x.p[k] === '1' ? 1 : 0]),
+const FEATS = [...TECH.map(k => ['Check · ' + CHECKS[k], x => x.p[k] === '1' ? 1 : 0]),
   ['Sector strong', x => x.secPass === 1 ? 1 : 0], ['Sector 3M excess', x => clip(x.secRS ?? 0, -.3, .3)],
   ['Regime bull', x => x.reg === 'bull' ? 1 : 0], ['Regime bear', x => x.reg === 'bear' ? 1 : 0],
   ['RSI', x => x.f.rsi / 100], ['ATRs above EMA21', x => clip(x.f.extA, -4, 8)], ['% above SMA200', x => clip(x.f.ext200, -.6, 1.5)],
@@ -225,8 +225,8 @@ const gapDate = dates[Math.max(0, dates.indexOf(split) - 4)], trainM = m20(sampl
 const rpciScore = x => tscore(x.p) + clip(x.f.rs63 || 0, -1, 1) * 1e-3;
 const RPCI_F = FEATS.slice(0, 9).concat(FEATS.filter(f => f[0].startsWith('Regime')));
 const CANDS = [
-  { id: 'rpci', name: 'RPCI score (technical passes)', make: () => rpciScore },
-  { id: 'rpciW', name: 'Weighted RPCI checks', make: S => fit(S, 200, RPCI_F).score },
+  { id: 'rpci', name: 'Coil score (technical passes)', make: () => rpciScore },
+  { id: 'rpciW', name: 'Weighted checks', make: S => fit(S, 200, RPCI_F).score },
   { id: 'all', name: 'All factors (checks + indicators + sector + regime)', make: S => fit(S, 200).score },
 ];
 const cands = CANDS.map(c => { const sc = c.make(trainM), dec = deciles(testM, sc); return { id: c.id, name: c.name, auc: auc(testM, sc), top: last(dec), calib: dec }; });
@@ -353,7 +353,7 @@ const portfolio = { asOf: held.d, nextRebalance: Math.max(0, HOLD - (held.d === 
   }
   const sm = (arr) => ({ avg: +(arr.reduce((a, x) => a + x, 0) / arr.length).toFixed(1), best: Math.max(...arr), worst: Math.min(...arr) });
   for (const m in MODES) res[m] = { name: MODES[m], total: sm(offs.map(x => x.modes[m].total)), maxDD: sm(offs.map(x => x.modes[m].maxDD)), win: sm(offs.map(x => x.modes[m].win)), avgTrade: sm(offs.map(x => x.modes[m].avg)), missed: sm(offs.map(x => x.modes[m].missed)) };
-  const entryStudy = { asOf: dkey(bench[nB - 1].t), rules: { top: N, hold: HOLD, waitDays: WAIT, cost: COST, stop: 'none', ranking: 'RPCI score', from: PF_START }, nifty: sm(offs.map(x => x.nifty)), modes: res, offsets: offs };
+  const entryStudy = { asOf: dkey(bench[nB - 1].t), rules: { top: N, hold: HOLD, waitDays: WAIT, cost: COST, stop: 'none', ranking: 'Coil score', from: PF_START }, nifty: sm(offs.map(x => x.nifty)), modes: res, offsets: offs };
   // ---- Combination grid: universe × entry level(s, half/half scale-in) × wait × exit ----
   {
     const LV = ['day', 'e10', 'mid', 'e20', 'hi', 'e47'], LN = { day: 'pick day', e10: '10 EMA', mid: '10–20 EMA', e20: '20 EMA', hi: 'band top', e47: '47 EMA' };

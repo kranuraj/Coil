@@ -1,4 +1,4 @@
-// RPCI screener core logic — pure functions, runs in Node and the browser.
+// Coil screener core logic — pure functions, runs in Node and the browser.
 // Reconstructed from the public RPCI 11-point checklist. Thresholds are in CONFIG.
 export const CONFIG = {
   pe: { max: 40, pegMax: 2, pegAbove: 25 },   // PEG test only applies when P/E > pegAbove
