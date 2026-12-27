@@ -442,7 +442,7 @@ body.admin #adm{background:var(--text);color:var(--bg)}
 #admDlg input{width:100%;box-sizing:border-box;height:38px;border:1px solid var(--line2);border-radius:9px;background:var(--hover);color:var(--text);font:inherit;padding:0 10px}
 #admDlg .b{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#admDlg button{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:none;color:var(--text);font:inherit;cursor:pointer}#admDlg button.p{background:var(--text);color:var(--bg);border-color:var(--text)}
 #admDlg .err{color:var(--r);font-size:12.5px;min-height:16px;margin-top:6px}
-.rt{font-size:12px;font-weight:600}.rtH{color:var(--g)}.rtM{color:var(--dim)}.rtL{color:var(--o,#d97706)}body:not(.admin) .adm-only{display:none!important}</style></head><body>
+.rt{font-size:12px;font-weight:600}.rtH{color:var(--g)}.rtM{color:var(--dim)}.rtL{color:var(--o,#d97706)}body:not(.admin) .adm-only{display:none!important}.live{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:0 0 10px}.live b{color:var(--text)}.live i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}.live i.on{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:lp 2s infinite}@keyframes lp{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}</style></head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="72" height="72"><rect width="512" height="512" rx="112" fill="#4f46e5"/><rect class="b1" x="116" y="318" width="280" height="64" rx="32" fill="#fff"/><rect class="b2" x="156" y="224" width="200" height="64" rx="32" fill="#fff"/><rect class="b3" x="196" y="130" width="120" height="64" rx="32" fill="#fff"/></svg><b>Coil</b><span>Scanning 2,500+ NSE stocks…</span></div>
 <div class="app">
 <div id="scrim" onclick="navClose()"></div><aside id="nav">
@@ -730,9 +730,12 @@ document.addEventListener('input',e=>{if(e.target.id!=='ccap'&&e.target.id!=='cr
 let DY=null;
 function spark(v,w=110,h=26){const a=v.filter(x=>x!=null),lo=Math.min(...a),hi=Math.max(...a),sx=w/(v.length-1||1),y=x=>h-3-(x-lo)/((hi-lo)||1)*(h-6);
  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="var(--g)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="${v.map((x,i)=>`${(i*sx).toFixed(1)},${y(x).toFixed(1)}`).join(' ')}"/></svg>`}
+function liveLine(){const n=k=>{const v=VIEWS.find(x=>x[0]===k);return D.results.filter(v[2]).length},t=new Date(D.asOf),today=Date.now()-t<(new Date().getDay()%6===0||new Date().getDay()===1?80:30)*36e5;
+ const when=t.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
+ return `<div class="live"><i class="${today?'on':''}"></i><b>${today?'Live':'Updated'}</b> · ${D.results.length.toLocaleString('en-IN')} stocks scanned · ${when} · ${n('ch')} score changes · ${n('bo')} breakouts · ${n('nb')} near base high</div>`}
 function readCard(){const el=$('read');if(!el||!DY)return;const d=DY,dn=d.n9-d.n9Prev,dm=+(d.mean-d.meanPrev).toFixed(2),dt=new Date(d.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});const ist=d.time?new Date(new Date(d.time).getTime()+5.5*3600e3):null,live=ist&&ist.toISOString().slice(0,10)===d.date&&ist.getUTCHours()*60+ist.getUTCMinutes()<15*60+30,when=live?`live · ${ist.toISOString().slice(11,16)} IST`:'close';
  const verb=dn>0?'Breadth widened':dn<0?'Breadth narrowed':'Breadth held';
- el.innerHTML=`<div class="rd"><div class="k">The read · ${dt} ${when}</div><h3>${verb}: ${d.n9} stocks clear 9 of 11 — ${Math.abs(dn)} ${dn>=0?'more':'fewer'} than the previous session.</h3>
+ el.innerHTML=liveLine()+`<div class="rd"><div class="k">The read · ${dt} ${when}</div><h3>${verb}: ${d.n9} stocks clear 9 of 11 — ${Math.abs(dn)} ${dn>=0?'more':'fewer'} than the previous session.</h3>
  <div class="st"><div><small>At 9+ of 11</small><b>${d.n9}</b> <em class="${dn>=0?'up':'dn'}">${dn>=0?'+':''}${dn}</em>${spark(d.history.map(x=>x.n9),70,22)}</div>
  <div><small>Mean score</small><b>${d.mean.toFixed(2)}</b> <em class="${dm>=0?'up':'dn'}">${dm>=0?'+':''}${dm.toFixed(2)}</em></div>
  <div><small>Up / down</small><b><span class="up">${d.up}</span>/<span class="dn">${d.down}</span></b><em style="display:block;color:var(--dim)">${d.same.toLocaleString('en-IN')} unchanged</em></div>
