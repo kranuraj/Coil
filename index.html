@@ -481,6 +481,28 @@ table.tbl{border-collapse:separate;border-spacing:0}table.tbl th{font-size:11.5p
 @media(max-width:760px){#main{border-radius:0!important;box-shadow:none!important}.row{height:auto!important;min-height:64px}#peek,.sheet{border-radius:20px 20px 0 0!important}}
 #listView>#read,#listView>#vchips,#listView>#lbar,#listView>#shead,#listView>#fbar,.colh{flex-shrink:0}#adm{z-index:40}
 .live{background:none!important;box-shadow:none!important;padding:0!important;border:0!important}
+
+#read .rd2{border-radius:18px;padding:18px 20px 16px;background:linear-gradient(140deg,color-mix(in srgb,var(--acc) 9%,var(--main)) 0%,var(--main) 55%,color-mix(in srgb,var(--g) 7%,var(--main)) 100%);box-shadow:0 0 0 .5px var(--line),0 2px 12px rgba(0,0,0,.04)}
+.rd2 .rh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.rd2 .rk{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--dim)}
+.rd2 .lp{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--sub);background:color-mix(in srgb,var(--main) 70%,transparent);padding:4px 10px;border-radius:999px;box-shadow:0 0 0 .5px var(--line)}
+.rd2 .lp i{width:7px;height:7px;border-radius:50%;background:var(--dim)}.rd2 .lp.on i{background:var(--g);animation:lp 2s infinite}
+.rd2 h3{margin:10px 0 14px;font-size:22px;font-weight:700;letter-spacing:-.025em;line-height:1.2}
+.rd2 h3 span{display:block;font-size:14px;font-weight:400;color:var(--dim);letter-spacing:-.01em;margin-top:4px}
+.rd2 .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.rd2 .tl{background:color-mix(in srgb,var(--main) 75%,transparent);border-radius:14px;padding:12px 14px;box-shadow:0 0 0 .5px var(--line);min-width:0;position:relative}
+.rd2 .tl small{display:block;font-size:11.5px;color:var(--dim);margin-bottom:4px}
+.rd2 .tl b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;line-height:1.1}
+.rd2 .tl b .sl{color:var(--dim);font-weight:400;margin:0 2px}
+.rd2 .tl em{display:block;font-style:normal;font-size:12px;color:var(--dim);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rd2 .tl svg{position:absolute;right:12px;top:14px;opacity:.9}
+.rd2 .up{color:var(--g)!important}.rd2 .dn{color:var(--r)!important}
+.rd2 .qk{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:14px}
+.rd2 .qk button{border:0;border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;color:var(--text);background:var(--hover);cursor:pointer;transition:transform .12s}
+.rd2 .qk button:hover{background:color-mix(in srgb,var(--acc) 14%,transparent)}.rd2 .qk button:active{transform:scale(.96)}
+.rd2 .qk button b{color:var(--acc);margin-right:3px}.rd2 .qk span{font-size:12px;color:var(--dim);margin-left:auto}
+@media(max-width:760px){.rd2 .tiles{grid-template-columns:1fr 1fr}.rd2 h3{font-size:19px}.rd2 .tl b{font-size:22px}.rd2 .tl svg{display:none}.rd2 .qk span{margin-left:0;width:100%}#read .rd2{padding:16px}}
+@media(max-width:760px){.rd2 .rh{flex-wrap:nowrap}.rd2 .rk{font-size:10px}.rd2 .lp{font-size:11px;padding:3px 8px}.rd2 h3{margin:8px 0 10px;font-size:18px}.rd2 h3 span{font-size:13px}.rd2 .tiles{gap:8px}.rd2 .tl{padding:9px 11px;border-radius:12px}.rd2 .tl small{font-size:11px;margin-bottom:2px}.rd2 .tl b{font-size:19px}.rd2 .tl em{font-size:11px}.rd2 .qk{flex-wrap:nowrap;overflow-x:auto;margin-top:10px;scrollbar-width:none}.rd2 .qk::-webkit-scrollbar{display:none}.rd2 .qk button{white-space:nowrap;flex:none;padding:5px 10px;font-size:12px}.rd2 .qk span{display:none}#read .rd2{padding:14px}}
 </style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="72" height="72"><rect width="512" height="512" rx="112" fill="#4f46e5"/><rect class="b1" x="116" y="318" width="280" height="64" rx="32" fill="#fff"/><rect class="b2" x="156" y="224" width="200" height="64" rx="32" fill="#fff"/><rect class="b3" x="196" y="130" width="120" height="64" rx="32" fill="#fff"/></svg><b>Coil</b><span>Scanning 2,500+ NSE stocks…</span></div>
@@ -771,16 +793,25 @@ document.addEventListener('input',e=>{if(e.target.id!=='ccap'&&e.target.id!=='cr
 let DY=null;
 function spark(v,w=110,h=26){const a=v.filter(x=>x!=null),lo=Math.min(...a),hi=Math.max(...a),sx=w/(v.length-1||1),y=x=>h-3-(x-lo)/((hi-lo)||1)*(h-6);
  return `<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}"><polyline fill="none" stroke="var(--g)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round" points="${v.map((x,i)=>`${(i*sx).toFixed(1)},${y(x).toFixed(1)}`).join(' ')}"/></svg>`}
-function liveLine(){if(!D||!D.results)return '';const n=k=>{const v=VIEWS.find(x=>x[0]===k);return D.results.filter(v[2]).length},t=new Date(D.asOf),today=Date.now()-t<(new Date().getDay()%6===0||new Date().getDay()===1?80:30)*36e5;
- const when=t.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'});
- return `<div class="live"><i class="${today?'on':''}"></i><b>${today?'Live':'Updated'}</b> · ${D.results.length.toLocaleString('en-IN')} stocks scanned · ${when} · ${n('ch')} score changes · ${n('bo')} breakouts · ${n('nb')} near base high</div>`}
-function readCard(){const el=$('read');if(!el||!DY)return;const d=DY,dn=d.n9-d.n9Prev,dm=+(d.mean-d.meanPrev).toFixed(2),dt=new Date(d.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});const ist=d.time?new Date(new Date(d.time).getTime()+5.5*3600e3):null,live=ist&&ist.toISOString().slice(0,10)===d.date&&ist.getUTCHours()*60+ist.getUTCMinutes()<15*60+30,when=live?`live · ${ist.toISOString().slice(11,16)} IST`:'close';
- const verb=dn>0?'Breadth widened':dn<0?'Breadth narrowed':'Breadth held';
- el.innerHTML=liveLine()+`<div class="rd"><div class="k">The read · ${dt} ${when}</div><h3>${verb}: ${d.n9} stocks clear 9 of 11 — ${Math.abs(dn)} ${dn>=0?'more':'fewer'} than the previous session.</h3>
- <div class="st"><div><small>At 9+ of 11</small><b>${d.n9}</b> <em class="${dn>=0?'up':'dn'}">${dn>=0?'+':''}${dn}</em>${spark(d.history.map(x=>x.n9),70,22)}</div>
- <div><small>Mean score</small><b>${d.mean.toFixed(2)}</b> <em class="${dm>=0?'up':'dn'}">${dm>=0?'+':''}${dm.toFixed(2)}</em></div>
- <div><small>Up / down</small><b><span class="up">${d.up}</span>/<span class="dn">${d.down}</span></b><em style="display:block;color:var(--dim)">${d.same.toLocaleString('en-IN')} unchanged</em></div>
- <div><small>Market · Nifty</small><b class="${d.regime.label==='Uptrend'?'up':d.regime.label==='Downtrend'?'dn':''}">${d.regime.label}</b><em style="display:block;color:var(--dim)">${d.regime.stack}</em></div></div></div>`}
+function liveLine(){return ''}
+function readCard(){const el=$('read');if(!el||!DY)return;const d=DY,dn=d.n9-d.n9Prev,dm=+(d.mean-d.meanPrev).toFixed(2),dt=new Date(d.date+'T12:00:00').toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short'});
+ const verb=dn>0?'Breadth widened':dn<0?'Breadth narrowed':'Breadth held',ok=D&&D.results;
+ const cnt=k=>{const v=VIEWS.find(x=>x[0]===k);return ok?D.results.filter(v[2]).length:0};
+ const t=ok?new Date(D.asOf):null,fresh=t&&Date.now()-t<(new Date().getDay()%6===0||new Date().getDay()===1?80:30)*36e5;
+ const when=t?t.toLocaleString('en-IN',{timeZone:'Asia/Kolkata',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
+ const rc=d.regime.label==='Uptrend'?'up':d.regime.label==='Downtrend'?'dn':'';
+ el.innerHTML=`<div class="rd2">
+ <div class="rh"><span class="rk">Market read · ${dt}</span>${t?`<span class="lp ${fresh?'on':''}"><i></i>${fresh?'Live':'Updated'} · ${when}</span>`:''}</div>
+ <h3>${verb}<span>${d.n9} stocks clear 9 of 11, ${Math.abs(dn)} ${dn>=0?'more':'fewer'} than the previous session.</span></h3>
+ <div class="tiles">
+  <div class="tl"><small>Strong (9+ of 11)</small><b>${d.n9}</b><em class="${dn>=0?'up':'dn'}">${dn>=0?'▲':'▼'} ${Math.abs(dn)}</em>${spark(d.history.map(x=>x.n9),90,24)}</div>
+  <div class="tl"><small>Average score</small><b>${d.mean.toFixed(2)}</b><em class="${dm>=0?'up':'dn'}">${dm>=0?'▲':'▼'} ${Math.abs(dm).toFixed(2)}</em></div>
+  <div class="tl"><small>Advancing / declining</small><b><span class="up">${d.up}</span><span class="sl">/</span><span class="dn">${d.down}</span></b><em>${d.same.toLocaleString('en-IN')} unchanged</em></div>
+  <div class="tl"><small>Nifty trend</small><b class="${rc}">${d.regime.label}</b><em>${d.regime.stack}</em></div>
+ </div>
+ ${ok?`<div class="qk"><button data-qv="ch"><b>${cnt('ch')}</b> score changes</button><button data-qv="bo"><b>${cnt('bo')}</b> breakouts</button><button data-qv="nb"><b>${cnt('nb')}</b> near base high</button><span>${D.results.length.toLocaleString('en-IN')} stocks scanned</span></div>`:''}
+ </div>`;
+ el.querySelectorAll('[data-qv]').forEach(b=>b.onclick=()=>{st.view=b.dataset.qv;try{apply()}catch(_){}})}
 function tvCopy(){const t=rows.map(r=>'NSE:'+r.symbol).join(',');const done=()=>{const b=$('tvcopy');b.textContent='Copied '+rows.length+' ✓';setTimeout(()=>b.textContent='Copy to TradingView',1600)};
  if(navigator.clipboard)navigator.clipboard.writeText(t).then(done,()=>prompt('Copy:',t));else prompt('Copy:',t)}
 const _apply3=apply;apply=function(){_apply3();if($('lcount')){const v=VIEWS.find(x=>x[0]===st.view);$('lcount').innerHTML=`<b style="color:var(--text);font-weight:600">${v?v[1]:st.view.replace(' - ',' · ')}</b> · ${rows.length.toLocaleString('en-IN')} stocks`}};
