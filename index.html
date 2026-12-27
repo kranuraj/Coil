@@ -442,7 +442,8 @@ body.admin #adm{background:var(--text);color:var(--bg)}
 #admDlg input{width:100%;box-sizing:border-box;height:38px;border:1px solid var(--line2);border-radius:9px;background:var(--hover);color:var(--text);font:inherit;padding:0 10px}
 #admDlg .b{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}#admDlg button{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:none;color:var(--text);font:inherit;cursor:pointer}#admDlg button.p{background:var(--text);color:var(--bg);border-color:var(--text)}
 #admDlg .err{color:var(--r);font-size:12.5px;min-height:16px;margin-top:6px}
-.rt{font-size:12px;font-weight:600}.rtH{color:var(--g)}.rtM{color:var(--dim)}.rtL{color:var(--o,#d97706)}body:not(.admin) .adm-only{display:none!important}.live{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:0 0 10px}.live b{color:var(--text)}.live i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}.live i.on{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:lp 2s infinite}@keyframes lp{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}.colh .sh{white-space:nowrap}</style></head><body>
+.rt{font-size:12px;font-weight:600}.rtH{color:var(--g)}.rtM{color:var(--dim)}.rtL{color:var(--o,#d97706)}body:not(.admin) .adm-only{display:none!important}.live{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12.5px;color:var(--dim);margin:0 0 10px}.live b{color:var(--text)}.live i{width:8px;height:8px;border-radius:50%;background:var(--dim);flex:none}.live i.on{background:#22c55e;box-shadow:0 0 0 0 rgba(34,197,94,.6);animation:lp 2s infinite}@keyframes lp{70%{box-shadow:0 0 0 7px rgba(34,197,94,0)}100%{box-shadow:0 0 0 0 rgba(34,197,94,0)}}.colh .sh{white-space:nowrap}#onl{display:none;position:fixed;top:17px;right:58px;z-index:60;font-size:12px;color:var(--dim);align-items:center;gap:5px}body.admin #onl{display:flex}#onl i{width:7px;height:7px;border-radius:50%;background:#22c55e}@media(max-width:760px){#onl{top:auto;bottom:90px;right:14px;background:var(--bg);padding:4px 9px;border-radius:99px;border:1px solid var(--line2)}}</style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
+</head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="72" height="72"><rect width="512" height="512" rx="112" fill="#4f46e5"/><rect class="b1" x="116" y="318" width="280" height="64" rx="32" fill="#fff"/><rect class="b2" x="156" y="224" width="200" height="64" rx="32" fill="#fff"/><rect class="b3" x="196" y="130" width="120" height="64" rx="32" fill="#fff"/></svg><b>Coil</b><span>Scanning 2,500+ NSE stocks…</span></div>
 <div class="app">
 <div id="scrim" onclick="navClose()"></div><aside id="nav">
@@ -795,5 +796,12 @@ document.addEventListener('click',e=>{
  document.getElementById('admForm').onsubmit=async e=>{e.preventDefault();if(on()){try{localStorage.removeItem(K)}catch(_){}d.classList.remove('open');sync();return}
   if(await sha(pw.value)===H){try{localStorage.setItem(K,H)}catch(_){}d.classList.remove('open');sync()}else{er.textContent='Wrong password';pw.select()}};
  addEventListener('hashchange',sync);sync();})();
+</script>
+<script>
+(()=>{let id;try{id=localStorage.getItem('coil-vid')||Math.random().toString(36).slice(2);localStorage.setItem('coil-vid',id)}catch(_){id=Math.random().toString(36).slice(2)}
+ const adm=()=>document.body.classList.contains('admin');
+ const ping=async()=>{if(document.hidden)return;try{const j=await (await fetch('/api/online?id='+id+(adm()?'&admin=1':''),{cache:'no-store'})).json();
+  let el=document.getElementById('onl');if(!el){el=document.createElement('div');el.id='onl';document.body.appendChild(el)}el.innerHTML='<i></i>'+j.online+' online now';}catch(_){}};
+ ping();setInterval(ping,30000);document.addEventListener('visibilitychange',ping);})();
 </script>
 </body></html>
