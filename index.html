@@ -781,7 +781,7 @@ $('q').oninput=()=>apply();
 $('csv').onclick=()=>{const esc=v=>`"${String(v).replace(/"/g,'""')}"`;const t=[['Symbol','Company','Price','Chg%','Value Cr','Score','Total','Conditions',...D.checks],...rows.map(r=>[r.symbol,r.name,r.price,r.chg,r.value,r.score,r.total,r.conditions,...r.rows.map(x=>x[0])])].map(l=>l.map(esc).join(',')).join('\n');
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/csv'}));a.download='rpci-nse.csv';a.click()};
 $('theme').onclick=()=>{const _d=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim()==='#08090a'||document.documentElement.dataset.theme==='dark';return setTheme(_d?'light':'dark');const d=document.documentElement,dark=getComputedStyle(d).getPropertyValue('--bg').trim()==='#08090a';d.dataset.theme=dark?'light':'dark';try{localStorage.setItem('rpci-theme',d.dataset.theme)}catch{}};
-try{const t=localStorage.getItem('rpci-theme');if(t)document.documentElement.dataset.theme=t}catch{}
+try{const t=localStorage.getItem('rpci-theme')||'light';if(t!=='system')document.documentElement.dataset.theme=t}catch{document.documentElement.dataset.theme='light'}
 // command palette
 let pi=0,pitems=[];
 function openPal(){$('pal').classList.add('open');$('pq').value='';pal();$('pq').focus()}
@@ -938,7 +938,7 @@ $('mq').oninput=()=>{$('q').value=$('mq').value;apply();$('listView').scrollTo({
 $('mq').onkeydown=e=>{if(e.key==='Enter')$('mq').blur();if(e.key==='Escape')msClose()};
 
 // theme switch (More menu / sidebar)
-function setTheme(t){const d=document.documentElement;if(t)d.dataset.theme=t;else delete d.dataset.theme;try{t?localStorage.setItem('rpci-theme',t):localStorage.removeItem('rpci-theme')}catch{}
+function setTheme(t){const d=document.documentElement;if(t)d.dataset.theme=t;else delete d.dataset.theme;try{localStorage.setItem('rpci-theme',t||'system')}catch{}
  document.querySelectorAll('.themeseg button').forEach(b=>b.classList.toggle('on',b.dataset.th===(t||'')));
  const dark=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.querySelectorAll('meta[name=theme-color]').forEach(m=>m.setAttribute('content',dark?'#000000':'#ffffff'))}
 document.querySelectorAll('.themeseg button').forEach(b=>b.onclick=e=>{e.stopPropagation();setTheme(b.dataset.th)});
