@@ -530,6 +530,146 @@ table.tbl{border-collapse:separate;border-spacing:0}table.tbl th{font-size:11.5p
 @media(max-width:760px){.mdots{display:flex;margin:5px 0 1px;max-width:150px}.mdots i{height:4px}
  .top #adm.inbar{margin-left:auto}}
 .top #adm.inbar{margin-left:auto!important}.top{overflow:visible!important}
+/* ===== Coil · calm premium (2026-12 redesign) ===== */
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/inter-latin.woff2") format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:"Inter";font-style:normal;font-weight:100 900;font-display:swap;src:url("assets/fonts/inter-latin-ext.woff2") format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF}
+:root{--canvas:#f6f6f4;--main:#fff;--panel:transparent;--sheet:#fff;--card:#fff;--text:#111318;--sub:#3b4049;--dim:#646a74;--line:#ebebe7;--line2:#dadad5;--div:#ebebe7;--hover:#f2f2ef;--sel:#eef3ff;--acc:#2456e6;--g:#137a3a;--gb:#23a35a;--r:#c4362c;--rb:#e0574c;--o:#b45309;--rad:14px}
+[data-theme=dark]{--canvas:#0a0b0d;--main:#121316;--sheet:#121316;--card:#17181c;--text:#f2f3f5;--sub:#c8cbd1;--dim:#8e939c;--line:#212329;--line2:#2c2f36;--div:#212329;--hover:#1a1c20;--sel:#16213d;--acc:#6b93ff;--g:#46c277;--gb:#3fb96b;--r:#f0756a;--rb:#e8645a}
+@media (prefers-color-scheme:dark){html:not([data-theme=light]){--canvas:#0a0b0d;--main:#121316;--sheet:#121316;--card:#17181c;--text:#f2f3f5;--sub:#c8cbd1;--dim:#8e939c;--line:#212329;--line2:#2c2f36;--div:#212329;--hover:#1a1c20;--sel:#16213d;--acc:#6b93ff;--g:#46c277;--gb:#3fb96b;--r:#f0756a;--rb:#e8645a}}
+html,body{font-family:"Inter",-apple-system,BlinkMacSystemFont,system-ui,sans-serif!important;-webkit-font-smoothing:antialiased;font-feature-settings:"cv11","ss01";letter-spacing:-.006em;color:var(--text)}
+body{background:var(--canvas)!important}
+.num,.score,.mpx,.pr,.tl b,.chg,.rd2 b{font-variant-numeric:tabular-nums;font-feature-settings:"tnum","cv11"}
+::selection{background:color-mix(in srgb,var(--acc) 22%,transparent)}
+:focus-visible{outline:2px solid var(--acc)!important;outline-offset:2px;border-radius:6px}
+.up{color:var(--g)!important}.dn{color:var(--r)!important}
+
+/* sidebar */
+aside{background:transparent!important;border:0!important;padding:16px 12px!important}
+aside h6,.anah{font-size:11px!important;font-weight:600!important;letter-spacing:.06em!important;text-transform:uppercase;color:var(--dim)!important;margin:18px 10px 6px!important}
+.sb{padding:7px 10px!important;border-radius:9px!important;font-size:13.5px!important;color:var(--sub)!important;font-weight:450;transition:background .15s,color .15s}
+.sb:hover{background:var(--hover)!important;color:var(--text)!important}
+.sb.on{background:var(--main)!important;color:var(--text)!important;font-weight:600;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(17,19,24,.04)}
+.sb.on svg{color:var(--acc)}
+.sb b,.sb .n{color:var(--dim)!important;font-weight:500;font-variant-numeric:tabular-nums}
+
+/* main panel */
+#main{background:var(--main)!important;border-radius:16px!important;border:0!important;box-shadow:0 0 0 1px var(--line),0 1px 2px rgba(17,19,24,.03)!important}
+.top{height:56px!important;border-bottom:1px solid var(--line)!important;background:var(--main)!important;padding:0 20px!important}
+#title{font-size:15px!important;font-weight:600!important;letter-spacing:-.012em;color:var(--text)}
+#title span{color:var(--dim);margin:0 6px}
+.top .tbtn,#fbar button{height:30px;border-radius:8px!important;border:1px solid var(--line2)!important;background:var(--main)!important;color:var(--sub)!important;font-size:12.5px!important;font-weight:500;padding:0 10px!important;transition:background .15s,border-color .15s}
+.top .tbtn:hover{background:var(--hover)!important;color:var(--text)!important}
+.top .tbtn b{color:var(--text)}
+#adm{border:1px solid var(--line2)!important;background:var(--main)!important;color:var(--sub)!important;box-shadow:none!important}
+body.admin #adm{background:var(--text)!important;color:var(--main)!important;border-color:var(--text)!important}
+#q{height:36px;border-radius:10px!important;background:var(--hover)!important;border:1px solid transparent!important;font-size:13.5px}
+#q:focus{background:var(--main)!important;border-color:var(--acc)!important;outline:0}
+
+/* market summary */
+#read{padding:20px 20px 4px!important}
+#read .rd2{background:none!important;box-shadow:none!important;border-radius:0!important;padding:0!important}
+.rd2 .rk{font-size:12px!important;font-weight:500!important;letter-spacing:0!important;text-transform:none!important;color:var(--dim)!important}
+.rd2 .lp{background:none!important;box-shadow:none!important;padding:0!important;font-size:12px!important;color:var(--dim)!important}
+.rd2 .lp.on{color:var(--g)!important}.rd2 .lp i{width:6px!important;height:6px!important}.rd2 .lp.on i{background:var(--gb)!important}
+.rd2 h3{font-size:22px!important;font-weight:650!important;letter-spacing:-.022em!important;margin:6px 0 16px!important}
+.rd2 h3 span{font-size:14px!important;color:var(--dim)!important;margin-top:4px!important;letter-spacing:-.004em!important}
+.rd2 .tiles{gap:0!important;border:1px solid var(--line);border-radius:12px;overflow:hidden;grid-template-columns:repeat(4,1fr)}
+.rd2 .tl{background:none!important;box-shadow:none!important;border-radius:0!important;padding:14px 16px!important;border-left:1px solid var(--line)}
+.rd2 .tl:first-child{border-left:0}
+.rd2 .tl small{font-size:12px!important;color:var(--dim)!important;margin-bottom:6px!important}
+.rd2 .tl b{font-size:24px!important;font-weight:600!important;letter-spacing:-.025em!important}
+.rd2 .tl em{font-size:12px!important;margin-top:4px!important}
+.rd2 .tl svg{top:16px!important;right:14px!important}
+.rd2 .qk{margin-top:14px!important;gap:6px!important}
+.rd2 .qk button{border:1px solid var(--line2)!important;background:var(--main)!important;border-radius:999px!important;padding:5px 11px!important;font-size:12.5px!important;color:var(--sub)!important;font-weight:500}
+.rd2 .qk button:hover{border-color:var(--text)!important;color:var(--text)!important;background:var(--main)!important}
+.rd2 .qk button b{color:var(--text)!important;font-weight:650}
+.live{display:none!important}
+
+/* list bar + table */
+.lbar{padding:14px 20px 8px!important;font-size:12.5px;color:var(--dim)}
+.lbar b{color:var(--text);font-weight:600}
+#tvcopy{color:var(--acc)!important;font-weight:500}
+.colh{height:36px!important;border-bottom:1px solid var(--line)!important;border-top:0!important;background:var(--main)!important;font-size:11px!important;font-weight:600!important;letter-spacing:.05em!important;text-transform:uppercase;color:var(--dim)!important}
+.colh .sh.on{color:var(--text)!important}
+.grp{background:var(--canvas)!important;border-bottom:1px solid var(--line)!important;border-top:1px solid var(--line)!important;height:34px!important;font-size:12px!important;font-weight:600!important;color:var(--sub)!important;text-transform:none!important;letter-spacing:0!important}
+.grp b,.grp span{font-weight:500}
+.row{height:52px!important;border-bottom:1px solid var(--line)!important;background:var(--main)!important;transition:background .12s;font-size:13.5px}
+.row:hover{background:var(--hover)!important}
+.row.cur{background:var(--sel)!important;box-shadow:none!important}
+.row .sym{color:var(--text)!important;font-weight:600;font-size:12.5px!important;letter-spacing:.01em}
+.row .nm{color:var(--sub);font-weight:450}
+.row .num{color:var(--sub)}
+.dots{gap:2px!important}
+.dots .d{width:6px!important;height:16px!important;border-radius:2px!important;background:var(--line2)!important}
+.dots .d.p{background:var(--gb)!important}.dots .d.f{background:var(--rb)!important}
+.lbl{border:1px solid var(--line2)!important;background:none!important;border-radius:999px!important;font-size:12px!important;color:var(--sub)!important;padding:2px 9px!important}
+.score{display:inline-flex!important;align-items:center;justify-content:flex-end;gap:7px;color:var(--text)!important;font-size:13.5px!important}
+.score b{font-weight:600}.score i{font-style:normal;color:var(--dim)}
+.dl{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:650;padding:3px 6px;border-radius:6px;line-height:1}
+.dl.up{color:var(--g)!important;background:color-mix(in srgb,var(--gb) 13%,transparent)}.dl.dn{color:var(--r)!important;background:color-mix(in srgb,var(--rb) 12%,transparent)}
+.rt{font-size:12.5px!important;font-weight:600!important}.rtM{color:var(--dim)!important}.rtL{color:var(--o)!important}.rtH{color:var(--g)!important}
+.chg.mv{display:inline-flex;align-items:center;justify-content:flex-end;gap:5px;color:var(--g)}
+.chg.mv s{text-decoration:none;color:var(--dim);font-weight:500}.chg.mv b{font-weight:650;color:var(--g)}
+.row .ob{border:0!important;background:none!important;color:var(--dim)!important}
+.row:hover .ob,.row.cur .ob{color:var(--text)!important}
+.ml{display:none}
+#nbw button{border:1px solid var(--line2)!important;background:var(--main)!important;border-radius:999px!important;color:var(--sub)!important}
+#nbw button.on{background:var(--text)!important;color:var(--main)!important;border-color:var(--text)!important}
+.empty{color:var(--dim)}
+.rstall{background:var(--text)!important;color:var(--main)!important}
+
+/* drawer */
+#peek{border-radius:18px 0 0 18px!important;border:0!important;box-shadow:-1px 0 0 var(--line),-24px 0 48px rgba(17,19,24,.08)!important;background:var(--main)!important}
+#peek .kv>div,#peek .pk,#peek [class*=tile]{background:var(--hover)!important;border-radius:12px!important}
+.pbars{gap:3px!important;margin-top:10px!important}.pbars i{height:6px!important;border-radius:2px!important;background:var(--line2)!important}.pbars i.p{background:var(--gb)!important}.pbars i.f{background:var(--rb)!important}
+
+/* cards & tables elsewhere */
+.card,.ic,.kpi,details.imore,details.pmore,.pk{border-radius:var(--rad)!important;border:1px solid var(--line)!important;box-shadow:none!important;background:var(--main)!important}
+table.tbl th{font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--dim);font-weight:600}
+table.tbl td{border-color:var(--line)!important;font-variant-numeric:tabular-nums}
+
+/* ---------- phone ---------- */
+@media(max-width:760px){
+ body{background:var(--main)!important}
+ #main{border-radius:0!important;box-shadow:none!important}
+ .shead{background:var(--main)!important;border-bottom:1px solid var(--line)}
+ .shead b,#shTitle{font-size:20px!important;font-weight:650!important;letter-spacing:-.02em}
+ .shead .shbtns button{background:var(--hover)!important;border:0!important;color:var(--text)!important}
+ #read{padding:14px 16px 2px!important}
+ .rd2 .rh{flex-wrap:nowrap!important}
+ .rd2 h3{font-size:19px!important;margin:4px 0 12px!important}.rd2 h3 span{font-size:13px!important}
+ .rd2 .tiles{grid-template-columns:1fr 1fr!important}
+ .rd2 .tl{padding:11px 13px!important}.rd2 .tl:nth-child(3){border-left:0}.rd2 .tl:nth-child(n+3){border-top:1px solid var(--line)}
+ .rd2 .tl b{font-size:20px!important}.rd2 .tl small{font-size:11.5px!important;margin-bottom:3px!important}
+ .rd2 .qk{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;margin:12px -16px 0!important;padding:0 16px}
+ .rd2 .qk::-webkit-scrollbar{display:none}.rd2 .qk button{flex:none;white-space:nowrap}.rd2 .qk span{display:none!important}
+ .vchips{padding:10px 16px 6px!important;gap:6px!important}
+ .vchips button{border:1px solid var(--line2)!important;background:var(--main)!important;color:var(--sub)!important;border-radius:999px!important;font-size:13px!important;font-weight:500;height:32px;padding:0 12px!important}
+ .vchips button.on{background:var(--text)!important;color:var(--main)!important;border-color:var(--text)!important}
+ .vchips button b{color:inherit;opacity:.6;font-weight:500;margin-left:4px}
+ .lbar{padding:10px 16px 6px!important}
+ .row{height:auto!important;min-height:66px;padding:10px 16px!important;margin:0!important;border-radius:0!important;background:var(--main)!important;border-bottom:1px solid var(--line)!important;grid-template-columns:minmax(0,1fr) auto 18px!important;column-gap:12px!important;align-items:center}
+ .row .nm{font-size:15px!important;font-weight:550!important;color:var(--text)!important;letter-spacing:-.01em}
+ .row .nm:after{display:none!important}
+ .mdots{display:none!important}
+ .ml{display:flex!important;align-items:center;gap:8px;margin-top:5px;font-size:12px;color:var(--dim);font-weight:450;min-width:0}
+ .ml .t{font-weight:600;color:var(--sub);letter-spacing:.01em}
+ .ml .bars{display:flex;gap:1.5px}.ml .bars i{width:4px;height:10px;border-radius:1.5px;background:var(--line2)}.ml .bars i.p{background:var(--gb)}.ml .bars i.f{background:var(--rb)}
+ .ml .sc{color:var(--text);font-weight:600}.ml .dl{padding:2px 5px;font-size:10.5px}
+ .ml .x{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mpx b{font-size:15px!important;font-weight:600!important;color:var(--text)!important}.mpx b i{font-style:normal;color:var(--dim);font-weight:500}
+ .mpx small{font-size:12.5px!important;font-weight:550!important;margin-top:2px}
+ .mdl{display:none!important}
+ .row .ob{width:18px!important}
+ #tabs{background:color-mix(in srgb,var(--main) 92%,transparent)!important;backdrop-filter:saturate(160%) blur(16px);-webkit-backdrop-filter:saturate(160%) blur(16px);box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(17,19,24,.08)!important;border-radius:999px!important}
+ #tabs button{color:var(--dim)!important;background:none!important}
+ #tabs button.on{background:var(--hover)!important;color:var(--text)!important}
+ #tabs button.on svg{color:var(--acc)}
+ .sfab{background:var(--main)!important;box-shadow:0 0 0 1px var(--line),0 8px 24px rgba(17,19,24,.08)!important;color:var(--text)!important}
+ #peek{border-radius:20px 20px 0 0!important;box-shadow:0 -1px 0 var(--line),0 -16px 40px rgba(17,19,24,.10)!important}
+}
+@media(max-width:760px){.row .hs,.row .score{display:none!important}.rd2 .tl{padding:9px 12px!important}.rd2 .tl b{font-size:18px!important}.rd2 .tl em{font-size:11.5px!important;margin-top:2px!important}.rd2 h3{font-size:18px!important;margin:2px 0 10px!important}.rd2 h3 span{font-size:12.5px!important}.rd2 .rk,.rd2 .lp{font-size:11.5px!important}.rd2 .qk button{padding:4px 10px!important;font-size:12px!important}.vchips button{height:30px!important;font-size:12.5px!important}}
 </style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="72" height="72"><rect width="512" height="512" rx="112" fill="#4f46e5"/><rect class="b1" x="116" y="318" width="280" height="64" rx="32" fill="#fff"/><rect class="b2" x="156" y="224" width="200" height="64" rx="32" fill="#fff"/><rect class="b3" x="196" y="130" width="120" height="64" rx="32" fill="#fff"/></svg><b>Coil</b><span>Scanning 2,500+ NSE stocks…</span></div>
@@ -609,7 +749,7 @@ const UPI='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><pat
 const bars=(r,c)=>`<span class="${c}">${r.rows.map((x,j)=>`<i class="${x[1]===null?'':x[1]?'p':'f'}" title="${D.checks[j]}"></i>`).join('')}</span>`;
 const dlt=r=>{if(r.prev==null||r.prev===r.score)return '';const d=r.score-r.prev;return `<span class="dl ${d>0?'up':'dn'}" title="Score was ${r.prev} at the previous scan, now ${r.score}">${d>0?UPI:DNI}${Math.abs(d)}</span>`};
 function rowH(r,i){const tv=`${cu(r.symbol)}`;
- const px=r.price.toFixed(2).split('.');return `<div class="row" data-i="${i}">${ring(r.pct,CCOL[r.conditions])}<span class="tile" style="--tc:${CCOL[r.conditions]}">${r.symbol.slice(0,2)}</span><a class="sym" href="${tv}" target="_blank" rel="noopener" title="Open ${r.symbol} chart">${r.symbol}</a><a class="nm" data-sym="${WL[r.symbol]?'★ ':''}${r.symbol} • ${r.base?'Base '+r.base.len+'d +'+r.base.pct+'% • ':''}${r.near?r.near.below+'% to base high • ':''}${WL[r.symbol]?wlChg(r)+' since added • ':''}${r.stage.replace(/ - .*/,'')} • ${r.score}/${r.total}${r.decile?' • '+rateT(r):''}" href="${tv}" target="_blank" rel="noopener" title="Open chart">${r.name}${bars(r,'mdots')}</a>
+ const px=r.price.toFixed(2).split('.');return `<div class="row" data-i="${i}">${ring(r.pct,CCOL[r.conditions])}<span class="tile" style="--tc:${CCOL[r.conditions]}">${r.symbol.slice(0,2)}</span><a class="sym" href="${tv}" target="_blank" rel="noopener" title="Open ${r.symbol} chart">${r.symbol}</a><a class="nm" data-sym="${WL[r.symbol]?'★ ':''}${r.symbol} • ${r.base?'Base '+r.base.len+'d +'+r.base.pct+'% • ':''}${r.near?r.near.below+'% to base high • ':''}${WL[r.symbol]?wlChg(r)+' since added • ':''}${r.stage.replace(/ - .*/,'')} • ${r.score}/${r.total}${r.decile?' • '+rateT(r):''}" href="${tv}" target="_blank" rel="noopener" title="Open chart">${r.name}<span class="ml"><span class="t">${r.symbol}</span><span class="bars">${r.rows.map(x=>`<i class="${x[1]===null?'':x[1]?'p':'f'}"></i>`).join('')}</span><span class="sc">${r.score}/${r.total}</span>${dlt(r)}<span class="x">${st.view==='nb'&&r.near?r.near.below.toFixed(1)+'% to base':r.base?'Breakout':WL[r.symbol]?wlChg(r):''}</span></span></a>
  <span class="dots hs">${r.rows.map((x,j)=>`<i class="d ${x[1]===null?'':x[1]?'p':'f'}" title="${D.checks[j]}: ${x[0]}"></i>`).join('')}</span>
  <span class="lbl hs"><i style="background:${SCOL[r.stage]||'var(--n)'}"></i>${r.stage.replace(/ - .*/,'')}</span>
  <span class="num hs">₹${r.price.toLocaleString('en-IN')}</span>${st.view==='up'?`<span class="num chg mv" title="Score at the previous scan → today"><s>${r.prev}</s><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg><b>${r.score}</b></span>`:st.view==='nb'&&r.near?`<span class="num chg" title="Below base high ₹${r.near.hi}">▼${r.near.below.toFixed(2)}%</span>`:`<span class="num chg ${r.chg>=0?'up':'dn'}">${r.chg>0?'+':''}${r.chg.toFixed(2)}%</span>`}<span class="num hs">₹${r.value.toLocaleString('en-IN')} Cr</span><span class="score hs">${dlt(r)}<b>${r.score}</b><i>/${r.total}</i></span><span class="pr" title="How this setup ranks against all stocks on past results">${rate(r)}</span>
