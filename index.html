@@ -703,6 +703,19 @@ aside .sb{padding:9px 12px!important;margin-bottom:2px}
 @media(min-width:761px){#listView{overflow-y:auto!important;overflow-x:hidden}#listView .list{flex:none!important;overflow:visible!important;min-height:auto}#listView .colh{position:sticky!important;top:0;z-index:5;background:var(--main)!important;box-shadow:0 1px 0 var(--line)}#listView .grp{position:static}}
 #fbar{position:relative;padding:14px 28px!important;border-bottom:1px solid var(--line)!important;gap:8px}#fbar>svg{position:absolute;left:44px;top:50%;transform:translateY(-50%);pointer-events:none;width:16px;height:16px}#fbar #q{height:42px!important;padding:0 16px 0 44px!important;border-radius:12px!important;font-size:14px!important;color:var(--text);background:var(--hover)!important;border:1px solid var(--line)!important;width:100%}#fbar #q::placeholder{color:var(--dim)}#fbar #q:focus{background:var(--main)!important;border-color:var(--acc)!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 15%,transparent)}
 #fbar #q:focus,#fbar #q:focus-visible{outline:0!important}
+#onl,#onl.inbar{display:none!important}
+#peek .ph{height:auto!important;min-height:0;padding:22px 20px 16px!important;gap:12px!important;align-items:center}
+#peek .ph .pt b{font-size:18px;letter-spacing:-.015em}#peek .ph .pt small{display:block;margin-top:3px}
+#peek .pb{padding:4px 20px calc(28px + env(safe-area-inset-bottom))!important}
+#peek .pb>*+*{margin-top:16px!important}
+#peek .pk{gap:10px!important}#peek .pk>div{padding:14px!important}
+#peek .ck{padding:14px 16px!important}
+#peek .cpimg{width:auto!important;padding:0 12px!important;gap:6px;display:inline-flex;align-items:center;border-radius:999px!important;font-size:13px;font-weight:550;margin-left:auto}
+#peek .cpimg+.xbtn{margin-left:0}
+@media(max-width:760px){#peek .ph{padding-top:30px!important}#peek .cpimg span{display:none}#peek .cpimg{width:36px!important;padding:0!important;justify-content:center}}
+#peek.snap .ph{padding-top:22px!important}
+#peek.snap{height:auto!important;max-height:none!important}#peek.snap .pb{overflow:visible!important;max-height:none!important;flex:none!important}
+#peek.snap .wlbox,#peek.snap .pb a,#peek.snap .pb button,#peek.snap details,#peek.snap .ph:before{display:none!important}#peek.snap .pb{padding-bottom:20px!important}.snapft{margin-top:18px;padding-top:12px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);text-align:center}
 </style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="72" height="72"><rect width="512" height="512" rx="112" fill="#4f46e5"/><rect class="b1" x="116" y="318" width="280" height="64" rx="32" fill="#fff"/><rect class="b2" x="156" y="224" width="200" height="64" rx="32" fill="#fff"/><rect class="b3" x="196" y="130" width="120" height="64" rx="32" fill="#fff"/></svg><b>Coil</b><span>Scanning 2,500+ NSE stocks…</span></div>
@@ -791,7 +804,7 @@ function mark(){document.querySelectorAll('.row.cur').forEach(e=>e.classList.rem
 function peek(){const r=flat[cur];if(!r)return;const tv=`${cu(r.symbol)}`;
  const ok='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9" fill="var(--g)" fill-opacity=".16"/><path d="M8 12.3l2.7 2.7L16.2 9.5" stroke="var(--g)" stroke-width="2.2"/></svg>',
   no='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="var(--r)" fill-opacity=".16"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--r)" stroke-width="2.2"/></svg>';
- $('peek').innerHTML=`<div class="ph">${ring(r.pct,CCOL[r.conditions])}<div class="pt"><b>${r.name}</b><small>${r.symbol} · NSE ${r.series}${r.sector?' · '+r.sector:''}</small></div><button class="xbtn" id="pclose" aria-label="Close details" title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
+ $('peek').innerHTML=`<div class="ph">${ring(r.pct,CCOL[r.conditions])}<div class="pt"><b>${r.name}</b><small>${r.symbol} · NSE ${r.series}${r.sector?' · '+r.sector:''}</small></div><button class="xbtn cpimg" id="pcopy" aria-label="Copy as image" title="Copy as image to share" onclick="copyCard(this)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg><span>Copy image</span></button><button class="xbtn" id="pclose" aria-label="Close details" title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
  <div class="pb">
  <div class="pstats"><div><small>Score</small><b>${r.score}/${r.total} ${dlt(r)}</b>${bars(r,'pbars')}</div><div><small>Rating</small><b>${rate(r)||'—'}</b></div><div><small>Price</small><b>₹${r.price.toLocaleString('en-IN')}</b><em class="${r.chg>=0?'up':'dn'}">${r.chg>0?'+':''}${r.chg}%</em></div><div><small>Value</small><b>₹${r.value.toLocaleString('en-IN')}<i> Cr</i></b></div></div>
  ${wlBox(r)}<div class="ptags">${r.base?'<span class="lbl bol">Base breakout · '+r.base.len+'-day base · '+r.base.pct+'% above</span>':''}${r.near?'<span class="lbl bol">'+r.near.below+'% below base high ₹'+r.near.hi.toLocaleString('en-IN')+' · '+r.near.len+'-day base</span>':''}${r.prev!=null&&r.prev!==r.score?'<span class="lbl">'+r.prev+' → '+r.score+' since last session</span>':''}<a class="lbl tvl" href="${tv}" target="_blank" rel="noopener">Chart ↗</a></div>
@@ -1065,7 +1078,7 @@ document.addEventListener('click',e=>{
  const on=()=>{try{return localStorage.getItem(K)===H}catch(_){return false}};
  const sync=()=>{const was=b.classList.contains('admin');b.classList.toggle('admin',on());if(was!==on()&&typeof apply==='function')try{apply()}catch(_){}const p=location.hash.slice(1);if(!on()&&(p==='insights'||p==='portfolio'||p==='compare'))location.hash='';};
  const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(x=>x.toString(16).padStart(2,'0')).join('');
- document.getElementById('adm').onclick=()=>{const a=on();document.getElementById('admT').textContent=a?'Admin mode is on':'Admin';document.getElementById('admP').textContent=a?'You can see the analysis pages on this device.':'Enter the admin password to see the analysis pages.';pw.style.display=a?'none':'';document.getElementById('admGo').textContent=a?'Log out':'Unlock';er.textContent='';pw.value='';d.classList.add('open');if(!a)setTimeout(()=>pw.focus(),50)};
+ document.getElementById('adm').onclick=()=>{const a=on();document.getElementById('admT').textContent=a?'Admin mode is on':'Admin';document.getElementById('admP').textContent=a?'You can see the analysis pages on this device.'+((document.getElementById('onl')||{}).textContent?' · '+document.getElementById('onl').textContent.trim()+' (approx.)':''):'Enter the admin password to see the analysis pages.';pw.style.display=a?'none':'';document.getElementById('admGo').textContent=a?'Log out':'Unlock';er.textContent='';pw.value='';d.classList.add('open');if(!a)setTimeout(()=>pw.focus(),50)};
  document.getElementById('admX').onclick=()=>d.classList.remove('open');d.onclick=e=>{if(e.target===d)d.classList.remove('open')};
  document.getElementById('admForm').onsubmit=async e=>{e.preventDefault();if(on()){try{localStorage.removeItem(K)}catch(_){}d.classList.remove('open');sync();return}
   if(await sha(pw.value)===H){try{localStorage.setItem(K,H)}catch(_){}d.classList.remove('open');sync()}else{er.textContent='Wrong password';pw.select()}};
@@ -1082,4 +1095,16 @@ document.addEventListener('click',e=>{
 (()=>{const place=()=>{const a=document.getElementById('adm'),o=document.getElementById('onl');const tops=[...document.querySelectorAll('.top')].filter(t=>t.offsetParent!==null);const t=tops[0];if(!t||!a)return;if(a.parentElement!==t){t.appendChild(a);a.classList.add('inbar')}if(o&&o.parentElement!==t){t.insertBefore(o,a);o.classList.add('inbar')}};
  new MutationObserver(()=>requestAnimationFrame(place)).observe(document.body,{childList:true,subtree:true});addEventListener('resize',place);addEventListener('hashchange',()=>setTimeout(place,50));setTimeout(place,300);})();
 </script>
-</body></html>
+<script>
+async function copyCard(btn){const pk=document.getElementById('peek'),lb=btn.querySelector('span'),t0=lb.textContent;lb.textContent='Preparing…';
+ try{if(!window.htmlToImage)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='/assets/html-to-image.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});const m=window.htmlToImage;
+  const bg=getComputedStyle(pk).backgroundColor;pk.classList.add('snap');const ft=document.createElement('div');ft.className='snapft';ft.textContent='Coil · getcoil.vercel.app · '+new Date().toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'})+' · not investment advice';(pk.querySelector('.pb')||pk).appendChild(ft);
+  const mk=()=>m.toBlob(pk,{pixelRatio:2,backgroundColor:bg,height:pk.scrollHeight,width:pk.offsetWidth,style:{transform:'none',position:'relative',top:'0',left:'0',right:'auto',bottom:'auto',margin:'0',height:'auto',maxHeight:'none',borderRadius:'0',boxShadow:'none'},filter:n=>!(n.classList&&(n.classList.contains('xbtn')||n.tagName==='DETAILS'))});
+  let done='Copied';
+  if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':mk()})])}
+  else{const bl=await mk(),f=new File([bl],'coil.png',{type:'image/png'});
+   if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});done='Shared'}
+   else{const a=document.createElement('a');a.href=URL.createObjectURL(bl);a.download='coil.png';a.click();done='Saved'}}
+  lb.textContent=done}catch(e){console.warn(e);lb.textContent='Could not copy'}
+ finally{pk.classList.remove('snap');document.querySelectorAll('.snapft').forEach(x=>x.remove());setTimeout(()=>lb.textContent=t0,1800)}}
+</script></body></html>
