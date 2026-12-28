@@ -520,6 +520,16 @@ table.tbl{border-collapse:separate;border-spacing:0}table.tbl th{font-size:11.5p
 @media(min-width:761px){.row,.colh{grid-template-columns:92px minmax(160px,1fr) 104px 74px 82px 84px 84px 84px 56px 28px!important}}@media(min-width:761px) and (max-width:1279px){.row,.colh{grid-template-columns:80px minmax(100px,1fr) 92px 70px 72px 70px 70px 78px 50px 22px!important;column-gap:10px!important}}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px;border-radius:6px}
 :root:not([data-theme=dark]){--dim:#636369}@media (prefers-color-scheme:dark){html:not([data-theme=light]){--dim:#98989f}}[data-theme=dark]{--dim:#98989f}input::placeholder{color:var(--dim)}
+#adm.inbar{position:static!important;flex:none;margin-left:6px;width:32px;height:32px}#onl.inbar{position:static!important;display:none;margin-left:auto}body.admin #onl.inbar{display:inline-flex}.top{padding-right:16px!important}
+
+.mdots,.pbars{display:flex;gap:2px;align-items:center}
+.mdots i,.pbars i{flex:1;max-width:14px;height:5px;border-radius:2px;background:var(--line2)}
+.mdots i.p,.pbars i.p{background:var(--g)}.mdots i.f,.pbars i.f{background:var(--r)}
+.pbars{margin-top:8px}.pbars i{height:6px;max-width:none}
+.mdots{display:none}
+@media(max-width:760px){.mdots{display:flex;margin:5px 0 1px;max-width:150px}.mdots i{height:4px}
+ .top #adm.inbar{margin-left:auto}}
+.top #adm.inbar{margin-left:auto!important}.top{overflow:visible!important}
 </style><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)}</script><script defer src="/_vercel/insights/script.js"></script>
 </head><body>
 <div id="splash" aria-hidden="true"><svg viewBox="0 0 512 512" width="72" height="72"><rect width="512" height="512" rx="112" fill="#4f46e5"/><rect class="b1" x="116" y="318" width="280" height="64" rx="32" fill="#fff"/><rect class="b2" x="156" y="224" width="200" height="64" rx="32" fill="#fff"/><rect class="b3" x="196" y="130" width="120" height="64" rx="32" fill="#fff"/></svg><b>Coil</b><span>Scanning 2,500+ NSE stocks…</span></div>
@@ -596,9 +606,10 @@ function render(){const mob=innerWidth<=860,gk=mob?'none':st.group,[,key,order]=
 const rateT=r=>!r.decile?'':r.decile>=9?'High':r.decile<=2?'Low':'Medium',rate=r=>{const t=rateT(r);return t?`<span class="rt rt${t[0]}">${t}</span>`:''};
 const cu=x=>document.body.classList.contains('admin')?'https://luxboom-txfl.vercel.app/chart/NSE/'+encodeURIComponent(x):'https://www.tradingview.com/chart/?symbol=NSE:'+encodeURIComponent(x);
 const UPI='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 9 7.5H1z" fill="currentColor"/></svg>',DNI='<svg width="9" height="9" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 8.5 1 2.5h8z" fill="currentColor"/></svg>';
+const bars=(r,c)=>`<span class="${c}">${r.rows.map((x,j)=>`<i class="${x[1]===null?'':x[1]?'p':'f'}" title="${D.checks[j]}"></i>`).join('')}</span>`;
 const dlt=r=>{if(r.prev==null||r.prev===r.score)return '';const d=r.score-r.prev;return `<span class="dl ${d>0?'up':'dn'}" title="Score was ${r.prev} at the previous scan, now ${r.score}">${d>0?UPI:DNI}${Math.abs(d)}</span>`};
 function rowH(r,i){const tv=`${cu(r.symbol)}`;
- const px=r.price.toFixed(2).split('.');return `<div class="row" data-i="${i}">${ring(r.pct,CCOL[r.conditions])}<span class="tile" style="--tc:${CCOL[r.conditions]}">${r.symbol.slice(0,2)}</span><a class="sym" href="${tv}" target="_blank" rel="noopener" title="Open ${r.symbol} chart">${r.symbol}</a><a class="nm" data-sym="${WL[r.symbol]?'★ ':''}${r.symbol} • ${r.base?'Base '+r.base.len+'d +'+r.base.pct+'% • ':''}${r.near?r.near.below+'% to base high • ':''}${WL[r.symbol]?wlChg(r)+' since added • ':''}${r.stage.replace(/ - .*/,'')} • ${r.score}/${r.total}${r.decile?' • '+rateT(r):''}" href="${tv}" target="_blank" rel="noopener" title="Open chart">${r.name}</a>
+ const px=r.price.toFixed(2).split('.');return `<div class="row" data-i="${i}">${ring(r.pct,CCOL[r.conditions])}<span class="tile" style="--tc:${CCOL[r.conditions]}">${r.symbol.slice(0,2)}</span><a class="sym" href="${tv}" target="_blank" rel="noopener" title="Open ${r.symbol} chart">${r.symbol}</a><a class="nm" data-sym="${WL[r.symbol]?'★ ':''}${r.symbol} • ${r.base?'Base '+r.base.len+'d +'+r.base.pct+'% • ':''}${r.near?r.near.below+'% to base high • ':''}${WL[r.symbol]?wlChg(r)+' since added • ':''}${r.stage.replace(/ - .*/,'')} • ${r.score}/${r.total}${r.decile?' • '+rateT(r):''}" href="${tv}" target="_blank" rel="noopener" title="Open chart">${r.name}${bars(r,'mdots')}</a>
  <span class="dots hs">${r.rows.map((x,j)=>`<i class="d ${x[1]===null?'':x[1]?'p':'f'}" title="${D.checks[j]}: ${x[0]}"></i>`).join('')}</span>
  <span class="lbl hs"><i style="background:${SCOL[r.stage]||'var(--n)'}"></i>${r.stage.replace(/ - .*/,'')}</span>
  <span class="num hs">₹${r.price.toLocaleString('en-IN')}</span>${st.view==='up'?`<span class="num chg mv" title="Score at the previous scan → today"><s>${r.prev}</s><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6"/></svg><b>${r.score}</b></span>`:st.view==='nb'&&r.near?`<span class="num chg" title="Below base high ₹${r.near.hi}">▼${r.near.below.toFixed(2)}%</span>`:`<span class="num chg ${r.chg>=0?'up':'dn'}">${r.chg>0?'+':''}${r.chg.toFixed(2)}%</span>`}<span class="num hs">₹${r.value.toLocaleString('en-IN')} Cr</span><span class="score hs">${dlt(r)}<b>${r.score}</b><i>/${r.total}</i></span><span class="pr" title="How this setup ranks against all stocks on past results">${rate(r)}</span>
@@ -609,7 +620,7 @@ function peek(){const r=flat[cur];if(!r)return;const tv=`${cu(r.symbol)}`;
   no='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke-linecap="round"><circle cx="12" cy="12" r="9" fill="var(--r)" fill-opacity=".16"/><path d="M9 9l6 6M15 9l-6 6" stroke="var(--r)" stroke-width="2.2"/></svg>';
  $('peek').innerHTML=`<div class="ph">${ring(r.pct,CCOL[r.conditions])}<div class="pt"><b>${r.name}</b><small>${r.symbol} · NSE ${r.series}${r.sector?' · '+r.sector:''}</small></div><button class="xbtn" id="pclose" aria-label="Close details" title="Close (Esc)"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7l10 10M17 7 7 17"/></svg></button></div>
  <div class="pb">
- <div class="pstats"><div><small>Score</small><b>${r.score}/${r.total}</b></div><div><small>Rating</small><b>${rate(r)||'—'}</b></div><div><small>Price</small><b>₹${r.price.toLocaleString('en-IN')}</b><em class="${r.chg>=0?'up':'dn'}">${r.chg>0?'+':''}${r.chg}%</em></div><div><small>Value</small><b>₹${r.value.toLocaleString('en-IN')}<i> Cr</i></b></div></div>
+ <div class="pstats"><div><small>Score</small><b>${r.score}/${r.total} ${dlt(r)}</b>${bars(r,'pbars')}</div><div><small>Rating</small><b>${rate(r)||'—'}</b></div><div><small>Price</small><b>₹${r.price.toLocaleString('en-IN')}</b><em class="${r.chg>=0?'up':'dn'}">${r.chg>0?'+':''}${r.chg}%</em></div><div><small>Value</small><b>₹${r.value.toLocaleString('en-IN')}<i> Cr</i></b></div></div>
  ${wlBox(r)}<div class="ptags">${r.base?'<span class="lbl bol">Base breakout · '+r.base.len+'-day base · '+r.base.pct+'% above</span>':''}${r.near?'<span class="lbl bol">'+r.near.below+'% below base high ₹'+r.near.hi.toLocaleString('en-IN')+' · '+r.near.len+'-day base</span>':''}${r.prev!=null&&r.prev!==r.score?'<span class="lbl">'+r.prev+' → '+r.score+' since last session</span>':''}<a class="lbl tvl" href="${tv}" target="_blank" rel="noopener">Chart ↗</a></div>
  <div class="pck">${r.rows.map((x,j)=>`<div class="ck2" title="${x[2]||''}">${x[1]===null?ring(0,'var(--n)'):x[1]?ok:no}<span class="cn">${D.checks[j]}${x[2]?`<small>${x[2]}</small>`:''}</span><span class="cv">${x[0]}</span></div>`).join('')}</div>
  ${r.prob!=null?`<div class="pnote adm-only">${r.prob}% of similar setups beat the Nifty over 20 sessions (decile ${r.decile}/10, avg excess ${r.exp20>0?'+':''}${r.exp20}%). <a href="#insights">How is this measured?</a></div>`:''}<details class="pmore"><summary>Position size calculator</summary><div class="pcalc">${calcHTML(r)}</div></details></div>`;
@@ -893,5 +904,9 @@ document.addEventListener('click',e=>{
  const ping=async()=>{if(document.hidden)return;try{const j=await (await fetch('/api/online?id='+id+(adm()?'&admin=1':''),{cache:'no-store'})).json();
   let el=document.getElementById('onl');if(!el){el=document.createElement('div');el.id='onl';document.body.appendChild(el)}el.innerHTML='<i></i>'+j.online+' online now';}catch(_){}};
  ping();setInterval(ping,30000);document.addEventListener('visibilitychange',ping);})();
+</script>
+<script>
+(()=>{const place=()=>{const a=document.getElementById('adm'),o=document.getElementById('onl');const tops=[...document.querySelectorAll('.top')].filter(t=>t.offsetParent!==null);const t=tops[0];if(!t||!a)return;if(a.parentElement!==t){t.appendChild(a);a.classList.add('inbar')}if(o&&o.parentElement!==t){t.insertBefore(o,a);o.classList.add('inbar')}};
+ new MutationObserver(()=>requestAnimationFrame(place)).observe(document.body,{childList:true,subtree:true});addEventListener('resize',place);addEventListener('hashchange',()=>setTimeout(place,50));setTimeout(place,300);})();
 </script>
 </body></html>
