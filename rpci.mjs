@@ -45,8 +45,14 @@ export function atr(b, n = 14) {
 }
 // Resample daily bars ({t,o,h,l,c,v}, t = ms) to weekly / monthly
 export function resample(b, unit) {
-  const key = t => { const d = new Date(t); if (unit === 'M') return d.getUTCFullYear() * 12 + d.getUTCMonth();
-    const day = (d.getUTCDay() + 6) % 7; return Math.floor((t - day * 864e5) / 864e5); };
+  // Pure arithmetic instead of a Date object per bar (same keys; see civil-from-days, H. Hinnant)
+  const key = unit === 'M'
+    ? t => { const z = Math.floor(t / 864e5) + 719468, era = Math.floor(z / 146097), doe = z - era * 146097,
+        yoe = Math.floor((doe - Math.floor(doe / 1460) + Math.floor(doe / 36524) - Math.floor(doe / 146096)) / 365),
+        doy = doe - (365 * yoe + Math.floor(yoe / 4) - Math.floor(yoe / 100)), mp = Math.floor((5 * doy + 2) / 153),
+        m = mp < 10 ? mp + 3 : mp - 9, y = yoe + era * 400 + (m <= 2 ? 1 : 0);
+        return y * 12 + m - 1; }
+    : t => { const days = Math.floor(t / 864e5); return days - (((days + 3) % 7) + 7) % 7; };
   const out = [];
   for (const x of b) { const k = key(x.t), p = last(out);
     if (p && p.k === k) { p.h = Math.max(p.h, x.h); p.l = Math.min(p.l, x.l); p.c = x.c; p.v += x.v; p.t = x.t; }
