@@ -99,10 +99,12 @@ log(`backtest: ${samples.length.toLocaleString()} stock-days on ${dates.length} 
 
 // ---------- aggregation helpers ----------
 function stat(list, hi) {
-  const v = list.map(x => x.e[hi]).filter(x => x != null);
-  if (!v.length) return { n: 0 };
-  v.sort((a, b) => a - b);
-  return { n: v.length, mean: +(v.reduce((a, b) => a + b, 0) / v.length * 100).toFixed(2), med: +(v[v.length >> 1] * 100).toFixed(2), hit: +(v.filter(x => x > 0).length / v.length * 100).toFixed(1) };
+  // One pass to collect, sum and count hits; numeric typed-array sort only for the median
+  const v = new Float64Array(list.length); let n = 0, sum = 0, pos = 0;
+  for (const x of list) { const y = x.e[hi]; if (y != null) { v[n++] = y; sum += y; if (y > 0) pos++; } }
+  if (!n) return { n: 0 };
+  const s = v.subarray(0, n).sort();
+  return { n, mean: +(sum / n * 100).toFixed(2), med: +(s[n >> 1] * 100).toFixed(2), hit: +(pos / n * 100).toFixed(1) };
 }
 const allH = list => H.map((_, hi) => stat(list, hi));
 const edgeOf = (P, F, hi = 1) => { const a = stat(P, hi), b = stat(F, hi); return a.n && b.n ? +(a.hit - b.hit).toFixed(1) : null; };
