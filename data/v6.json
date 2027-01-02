@@ -12,7 +12,7 @@
    "atrMult": 3
   },
   "momentum": {
-   "rsiMax": 100
+   "rsiMax": 80
   },
   "tf": {
    "frames": "DW"
@@ -39,10 +39,18 @@
   }
  },
  "result": {
-  "J": 11.15,
-  "avg": 17.4,
-  "worst": -5,
-  "maxDD": -7.5,
-  "hit": 48.5
- }
+  "J": 19.65,
+  "avg": 18.8,
+  "worst": 8.8,
+  "maxDD": -7.1,
+  "hit": 47.9
+ },
+ "changes": [
+  {
+   "date": "2027-01-02",
+   "by": "weekly review",
+   "change": "momentum.rsiMax 100 -> 80 (skip overheated stocks, RSI > 80)",
+   "why": "J 12.6 -> 19.65; worst start +8.8% vs -2.7%; 4-start avg 21.6% vs 16.3%; unseen-date hit 47.9% vs 47.7%; caps 75/80/85 gave J 11.3/19.7/18.7, so 80-85 is a stable region"
+  }
+ ]
 }

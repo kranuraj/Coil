@@ -193,5 +193,49 @@
     "hit": 48.5
    }
   ]
+ },
+ {
+  "weeklyReview": "2027-01-02",
+  "kept": "RSI cap 80",
+  "tested": [
+   {
+    "step": "v5 earnings rule (EPS alone 15%)",
+    "keep": false,
+    "note": "no backtest effect: fundamentals are not point-in-time; judge on live record"
+   },
+   {
+    "step": "v5 valuation (P/E 60, PEG 3)",
+    "keep": false,
+    "note": "no backtest effect: fundamentals are not point-in-time"
+   },
+   {
+    "step": "drop Dow theory from score",
+    "keep": false,
+    "J": 12.2,
+    "hit": 47.9,
+    "pfAvg": 15.4
+   },
+   {
+    "step": "RSI cap 75",
+    "keep": false,
+    "J": 11.25,
+    "hit": 47.5,
+    "pfAvg": 15.6
+   },
+   {
+    "step": "RSI cap 80",
+    "keep": true,
+    "J": 19.65,
+    "hit": 47.9,
+    "pfAvg": 21.6
+   },
+   {
+    "step": "RSI cap 85",
+    "keep": false,
+    "J": 18.65,
+    "hit": 47.9,
+    "pfAvg": 22
+   }
+  ]
  }
 ]

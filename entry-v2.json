@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-24",
+ "asOf": "2027-01-01",
  "rules": {
   "top": 10,
   "hold": 20,
@@ -10,7 +10,7 @@
   "from": "2025-09-01"
  },
  "nifty": {
-  "avg": 2.6,
+  "avg": 3.1,
   "best": 4.6,
   "worst": 1.5
  },
@@ -18,9 +18,9 @@
   "day": {
    "name": "Buy on pick day",
    "total": {
-    "avg": 13.7,
+    "avg": 14.8,
     "best": 37.5,
-    "worst": 0.2
+    "worst": 1.9
    },
    "maxDD": {
     "avg": -11.4,
@@ -28,14 +28,14 @@
     "worst": -17.3
    },
    "win": {
-    "avg": 50,
+    "avg": 50.5,
     "best": 54.7,
     "worst": 46
    },
    "avgTrade": {
     "avg": 1,
     "best": 2.23,
-    "worst": 0.23
+    "worst": 0.33
    },
    "missed": {
     "avg": 0,
@@ -46,7 +46,7 @@
   "e10": {
    "name": "Buy at 10 EMA touch",
    "total": {
-    "avg": 7.5,
+    "avg": 9,
     "best": 23.2,
     "worst": -10.6
    },
@@ -56,25 +56,25 @@
     "worst": -18.2
    },
    "win": {
-    "avg": 48.6,
+    "avg": 49.1,
     "best": 53,
     "worst": 44.2
    },
    "avgTrade": {
-    "avg": 0.6,
+    "avg": 0.7,
     "best": 1.66,
     "worst": -0.7
    },
    "missed": {
     "avg": 10.5,
     "best": 14,
-    "worst": 7.9
+    "worst": 8
    }
   },
   "mid": {
    "name": "Buy between 10 and 20 EMA",
    "total": {
-    "avg": 8.8,
+    "avg": 9.7,
     "best": 27.4,
     "worst": -8.4
    },
@@ -84,8 +84,8 @@
     "worst": -17.3
    },
    "win": {
-    "avg": 48.6,
-    "best": 51.8,
+    "avg": 48.8,
+    "best": 52.4,
     "worst": 43.2
    },
    "avgTrade": {
@@ -94,15 +94,15 @@
     "worst": -0.62
    },
    "missed": {
-    "avg": 21.9,
+    "avg": 22.3,
     "best": 26,
-    "worst": 14.3
+    "worst": 16
    }
   },
   "e20": {
    "name": "Buy at 20 EMA touch",
    "total": {
-    "avg": 9.9,
+    "avg": 11,
     "best": 34.9,
     "worst": -5.1
    },
@@ -112,26 +112,26 @@
     "worst": -16.7
    },
    "win": {
-    "avg": 50.8,
+    "avg": 51,
     "best": 54.6,
     "worst": 44.9
    },
    "avgTrade": {
-    "avg": 1,
+    "avg": 1.1,
     "best": 3.13,
     "worst": -0.36
    },
    "missed": {
-    "avg": 32.4,
+    "avg": 32.6,
     "best": 35.3,
-    "worst": 26.4
+    "worst": 27.3
    }
   },
   "b10": {
    "name": "47 band breakout → 10 EMA retest",
    "total": {
-    "avg": 5.7,
-    "best": 10.2,
+    "avg": 7.5,
+    "best": 17.6,
     "worst": 1.1
    },
    "maxDD": {
@@ -140,17 +140,17 @@
     "worst": -10.7
    },
    "win": {
-    "avg": 51.8,
-    "best": 56.3,
+    "avg": 53.2,
+    "best": 61.8,
     "worst": 48.9
    },
    "avgTrade": {
-    "avg": 1.2,
-    "best": 2.27,
+    "avg": 1.4,
+    "best": 3.2,
     "worst": 0.27
    },
    "missed": {
-    "avg": 65.6,
+    "avg": 65,
     "best": 68.7,
     "worst": 62
    }
@@ -158,7 +158,7 @@
   "bmid": {
    "name": "47 band breakout → 10–20 EMA retest",
    "total": {
-    "avg": 4.1,
+    "avg": 5.2,
     "best": 11.7,
     "worst": -3.9
    },
@@ -168,17 +168,17 @@
     "worst": -10.1
    },
    "win": {
-    "avg": 51.3,
-    "best": 57.1,
+    "avg": 52.2,
+    "best": 60.9,
     "worst": 45.7
    },
    "avgTrade": {
-    "avg": 1,
+    "avg": 1.2,
     "best": 2.69,
     "worst": -0.84
    },
    "missed": {
-    "avg": 70.8,
+    "avg": 70.7,
     "best": 72.7,
     "worst": 69.3
    }
@@ -186,7 +186,7 @@
   "b20": {
    "name": "47 band breakout → 20 EMA retest",
    "total": {
-    "avg": 4.4,
+    "avg": 5.7,
     "best": 19.7,
     "worst": -6.5
    },
@@ -196,25 +196,25 @@
     "worst": -9.5
    },
    "win": {
-    "avg": 49.5,
+    "avg": 50.7,
     "best": 57.9,
     "worst": 38.9
    },
    "avgTrade": {
-    "avg": 1.1,
+    "avg": 1.4,
     "best": 4.85,
     "worst": -1.84
    },
    "missed": {
-    "avg": 75.1,
+    "avg": 74.8,
     "best": 76,
-    "worst": 74.3
+    "worst": 73.3
    }
   },
   "bhi": {
    "name": "47 band breakout → retest band top",
    "total": {
-    "avg": 4.2,
+    "avg": 4.9,
     "best": 19.6,
     "worst": -4.5
    },
@@ -224,12 +224,12 @@
     "worst": -9.1
    },
    "win": {
-    "avg": 46.6,
+    "avg": 47.5,
     "best": 67.7,
     "worst": 30.8
    },
    "avgTrade": {
-    "avg": 1.3,
+    "avg": 1.5,
     "best": 5.9,
     "worst": -1.73
    },
@@ -242,9 +242,9 @@
   "e47": {
    "name": "Buy at 47 EMA touch",
    "total": {
-    "avg": 7.1,
+    "avg": 7.5,
     "best": 27.3,
-    "worst": -4.4
+    "worst": -2.8
    },
    "maxDD": {
     "avg": -6.2,
@@ -252,17 +252,17 @@
     "worst": -10.6
    },
    "win": {
-    "avg": 52.5,
+    "avg": 52.6,
     "best": 73.9,
     "worst": 39
    },
    "avgTrade": {
-    "avg": 1.5,
+    "avg": 1.6,
     "best": 5.44,
-    "worst": -0.87
+    "worst": -0.45
    },
    "missed": {
-    "avg": 70.3,
+    "avg": 70.5,
     "best": 72.7,
     "worst": 69.3
    }
@@ -270,9 +270,9 @@
   "u10": {
    "name": "All-stock band scan → 10 EMA retest",
    "total": {
-    "avg": 10,
+    "avg": 11.7,
     "best": 25.3,
-    "worst": -1
+    "worst": 4.3
    },
    "maxDD": {
     "avg": -12.2,
@@ -280,27 +280,27 @@
     "worst": -20.2
    },
    "win": {
-    "avg": 49.1,
-    "best": 50,
-    "worst": 47.5
+    "avg": 49.9,
+    "best": 52.5,
+    "worst": 48
    },
    "avgTrade": {
-    "avg": 0.8,
+    "avg": 0.9,
     "best": 1.76,
-    "worst": 0.21
+    "worst": 0.43
    },
    "missed": {
-    "avg": 11.3,
-    "best": 18.7,
-    "worst": 7.1
+    "avg": 11.2,
+    "best": 18,
+    "worst": 7.3
    }
   },
   "umid": {
    "name": "All-stock band scan → 10–20 EMA retest",
    "total": {
-    "avg": 8.9,
+    "avg": 10,
     "best": 22.2,
-    "worst": -1.8
+    "worst": 2.6
    },
    "maxDD": {
     "avg": -11.1,
@@ -308,27 +308,27 @@
     "worst": -18.5
    },
    "win": {
-    "avg": 49.1,
+    "avg": 49.5,
     "best": 51.3,
     "worst": 45.9
    },
    "avgTrade": {
-    "avg": 0.8,
+    "avg": 0.9,
     "best": 1.75,
-    "worst": 0.15
+    "worst": 0.42
    },
    "missed": {
-    "avg": 21,
+    "avg": 21.4,
     "best": 26,
-    "worst": 17.1
+    "worst": 18.7
    }
   },
   "u20": {
    "name": "All-stock band scan → 20 EMA retest",
    "total": {
-    "avg": 10.4,
+    "avg": 11.6,
     "best": 32.3,
-    "worst": 1
+    "worst": 3.8
    },
    "maxDD": {
     "avg": -9.3,
@@ -336,25 +336,25 @@
     "worst": -14
    },
    "win": {
-    "avg": 49.5,
+    "avg": 50,
     "best": 54.6,
     "worst": 44.9
    },
    "avgTrade": {
-    "avg": 1,
+    "avg": 1.1,
     "best": 2.72,
-    "worst": 0.36
+    "worst": 0.42
    },
    "missed": {
-    "avg": 31.3,
+    "avg": 31.7,
     "best": 35.3,
-    "worst": 27.1
+    "worst": 28
    }
   },
   "uhi": {
    "name": "All-stock band scan → band top retest",
    "total": {
-    "avg": 12.2,
+    "avg": 12.9,
     "best": 37.2,
     "worst": 2.6
    },
@@ -364,17 +364,17 @@
     "worst": -12.8
    },
    "win": {
-    "avg": 49.7,
+    "avg": 50.1,
     "best": 56.7,
     "worst": 44.3
    },
    "avgTrade": {
-    "avg": 1.4,
+    "avg": 1.5,
     "best": 3.66,
     "worst": 0.43
    },
    "missed": {
-    "avg": 46.9,
+    "avg": 47.3,
     "best": 53.3,
     "worst": 40
    }
@@ -382,9 +382,9 @@
   "u47": {
    "name": "All-stock band scan → 47 EMA retest",
    "total": {
-    "avg": 10.3,
+    "avg": 10.7,
     "best": 35.9,
-    "worst": -4.7
+    "worst": -3.1
    },
    "maxDD": {
     "avg": -5.8,
@@ -392,19 +392,19 @@
     "worst": -10.8
    },
    "win": {
-    "avg": 50.1,
+    "avg": 50.4,
     "best": 58.7,
-    "worst": 41.9
+    "worst": 42.9
    },
    "avgTrade": {
-    "avg": 1.6,
+    "avg": 1.7,
     "best": 5.08,
-    "worst": -0.58
+    "worst": -0.31
    },
    "missed": {
-    "avg": 60.4,
+    "avg": 61,
     "best": 64,
-    "worst": 55.7
+    "worst": 58
    }
   }
  },
@@ -487,12 +487,12 @@
      "missed": 72.7
     },
     "u10": {
-     "total": 4,
+     "total": 4.3,
      "maxDD": -10,
-     "trades": 122,
-     "win": 47.5,
-     "avg": 0.41,
-     "missed": 18.7
+     "trades": 123,
+     "win": 48,
+     "avg": 0.43,
+     "missed": 18
     },
     "umid": {
      "total": 4.1,
@@ -768,120 +768,120 @@
   },
   {
    "start": "2025-09-26",
-   "periods": 14,
-   "nifty": 2.3,
+   "periods": 15,
+   "nifty": 4.1,
    "modes": {
     "day": {
-     "total": 0.2,
+     "total": 4.7,
      "maxDD": -17.3,
-     "trades": 140,
-     "win": 47.9,
-     "avg": 0.23,
+     "trades": 150,
+     "win": 50,
+     "avg": 0.51,
      "missed": 0
     },
     "e10": {
-     "total": 10.8,
+     "total": 16.9,
      "maxDD": -15.4,
-     "trades": 129,
-     "win": 48.1,
-     "avg": 1.03,
-     "missed": 7.9
+     "trades": 138,
+     "win": 50,
+     "avg": 1.36,
+     "missed": 8
     },
     "mid": {
-     "total": 13,
+     "total": 16.7,
      "maxDD": -13.6,
-     "trades": 120,
-     "win": 51.7,
-     "avg": 1.25,
-     "missed": 14.3
+     "trades": 126,
+     "win": 52.4,
+     "avg": 1.46,
+     "missed": 16
     },
     "e20": {
-     "total": 3.4,
+     "total": 7.7,
      "maxDD": -13.2,
-     "trades": 103,
-     "win": 49.5,
-     "avg": 0.52,
-     "missed": 26.4
+     "trades": 109,
+     "win": 50.5,
+     "avg": 0.88,
+     "missed": 27.3
     },
     "b10": {
-     "total": 10.2,
+     "total": 17.6,
      "maxDD": -10.7,
-     "trades": 48,
-     "win": 56.3,
-     "avg": 2.27,
-     "missed": 65.7
+     "trades": 55,
+     "win": 61.8,
+     "avg": 3.2,
+     "missed": 63.3
     },
     "bmid": {
-     "total": 6.9,
+     "total": 11.5,
      "maxDD": -10.1,
-     "trades": 42,
-     "win": 57.1,
-     "avg": 1.86,
-     "missed": 70
+     "trades": 46,
+     "win": 60.9,
+     "avg": 2.64,
+     "missed": 69.3
     },
     "b20": {
-     "total": 2.5,
+     "total": 7.6,
      "maxDD": -9.5,
-     "trades": 36,
-     "win": 52.8,
-     "avg": 0.95,
-     "missed": 74.3
+     "trades": 40,
+     "win": 57.5,
+     "avg": 2.09,
+     "missed": 73.3
     },
     "bhi": {
-     "total": -0.2,
+     "total": 2.4,
      "maxDD": -9.1,
-     "trades": 28,
-     "win": 42.9,
-     "avg": 0.22,
+     "trades": 30,
+     "win": 46.7,
+     "avg": 1.05,
      "missed": 80
     },
     "e47": {
-     "total": -4.4,
+     "total": -2.8,
      "maxDD": -10.6,
-     "trades": 42,
-     "win": 42.9,
-     "avg": -0.87,
-     "missed": 70
+     "trades": 44,
+     "win": 43.2,
+     "avg": -0.45,
+     "missed": 70.7
     },
     "u10": {
-     "total": -1,
+     "total": 5.6,
      "maxDD": -20.2,
-     "trades": 130,
-     "win": 50,
-     "avg": 0.21,
-     "missed": 7.1
+     "trades": 139,
+     "win": 52.5,
+     "avg": 0.68,
+     "missed": 7.3
     },
     "umid": {
-     "total": -1.8,
+     "total": 2.6,
      "maxDD": -18.5,
-     "trades": 116,
-     "win": 49.1,
-     "avg": 0.15,
-     "missed": 17.1
+     "trades": 122,
+     "win": 50.8,
+     "avg": 0.51,
+     "missed": 18.7
     },
     "u20": {
-     "total": 1,
+     "total": 6,
      "maxDD": -14,
-     "trades": 102,
-     "win": 51,
-     "avg": 0.36,
-     "missed": 27.1
+     "trades": 107,
+     "win": 53.3,
+     "avg": 0.82,
+     "missed": 28.7
     },
     "uhi": {
-     "total": 3.6,
+     "total": 6.5,
      "maxDD": -12.8,
-     "trades": 82,
-     "win": 51.2,
-     "avg": 0.72,
-     "missed": 41.4
+     "trades": 85,
+     "win": 52.9,
+     "avg": 1.01,
+     "missed": 43.3
     },
     "u47": {
-     "total": -4.7,
+     "total": -3.1,
      "maxDD": -10.8,
-     "trades": 62,
-     "win": 41.9,
-     "avg": -0.58,
-     "missed": 55.7
+     "trades": 63,
+     "win": 42.9,
+     "avg": -0.31,
+     "missed": 58
     }
    }
   }
